@@ -1,0 +1,8 @@
+adapters:
+  - adapter_id: "SLEEPDOWN_AI_0fa7c02441734c0181f1ab7fd0f5e1bd"
+    adapter_name: "徽商职业学院"
+    category: "BACHELOR_AND_ASSOCIATE"
+    asset_js_path: "hsxy.js"
+    import_url: "https://jwgl.hsxy.edu.cn/jwglxt/kbcx/xskbcx_cxXskbcxIndex.html"
+    maintainer: "SleepDown课程表AI"
+    description: "登录正方教务并打开个人课表页面（等待课表网格加载完成）后点击导入，可自动合并周次并写入 10 节作息。"

@@ -1,0 +1,8 @@
+adapters:
+  - adapter_id: "SLEEPDOWN_AI_c0fbe292f08145b9af64c458362759e9"
+    adapter_name: "浙江经济职业技术学院"
+    category: "BACHELOR_AND_ASSOCIATE"
+    asset_js_path: "zjtie.js"
+    import_url: "https://dean-zjtie-edu-cn-s.zjtie.edu.cn/jwglxt/kbcx/xskbcxMobile_cxTimeTableIndex.html"
+    maintainer: "SleepDown课程表AI"
+    description: "登录移动教务课表页后点击导入，可选择学期，自动读取教学周历、整学期课表与校区作息。"

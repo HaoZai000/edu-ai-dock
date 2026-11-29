@@ -1,0 +1,8 @@
+adapters:
+  - adapter_id: "SLEEPDOWN_AI_d53462315f944820998c87db794ba4a1"
+    adapter_name: "广西物流职业技术学院"
+    category: "BACHELOR_AND_ASSOCIATE"
+    asset_js_path: "gxlvtc.js"
+    import_url: "https://jw.gxlvtc.edu.cn/jwapp/sys/wdkbMobile/*default/index.do"
+    maintainer: "SleepDown课程表AI"
+    description: "登录移动教务系统后点击导入即可，可选择学期，自动读取全学期课程及节次时间表。"

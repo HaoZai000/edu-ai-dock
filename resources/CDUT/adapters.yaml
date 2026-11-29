@@ -1,0 +1,8 @@
+adapters:
+  - adapter_id: "SLEEPDOWN_AI_11da60a8b3cc49378d33b6facf4b8521"
+    adapter_name: "成都理工大学"
+    category: "BACHELOR_AND_ASSOCIATE"
+    asset_js_path: "cdut.js"
+    import_url: "https://jw.cdut.edu.cn/jsxsd/framework/xsMainV.htmlx"
+    maintainer: "SleepDown课程表AI"
+    description: "登录强智教务并打开「学期理论课表」页面后点击导入，可选择学期并自动写入第 1–11 节作息时间。"

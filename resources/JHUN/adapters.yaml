@@ -1,0 +1,8 @@
+adapters:
+  - adapter_id: "SLEEPDOWN_AI_fd898898d3544eda8ebe4b5534a95165"
+    adapter_name: "江汉大学"
+    category: "BACHELOR_AND_ASSOCIATE"
+    asset_js_path: "jhun.js"
+    import_url: "https://jwxt.jhun.edu.cn/frame/homes.action"
+    maintainer: "SleepDown课程表AI"
+    description: "登录教务系统门户后点击导入。当前固定读取 2026-2027 学年第 1 学期课表，不含作息时间表，导入后可在课表设置中核对作息。"

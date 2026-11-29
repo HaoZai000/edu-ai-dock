@@ -1,0 +1,8 @@
+adapters:
+  - adapter_id: "SLEEPDOWN_AI_f4a99967461f4a84b17d0c1bf68cade7"
+    adapter_name: "安徽应用技术职业大学"
+    category: "BACHELOR_AND_ASSOCIATE"
+    asset_js_path: "ahcme.js"
+    import_url: "https://xbjw.ahcme.edu.cn/jwgl/xsmain.jsp"
+    maintainer: "SleepDown课程表AI"
+    description: "登录综合教务系统并打开课表页面后点击导入，支持选择开课学期，自动读取整学期课程与节次作息。"

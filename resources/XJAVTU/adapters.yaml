@@ -1,0 +1,8 @@
+adapters:
+  - adapter_id: "SLEEPDOWN_AI_6791dc375e714907afaa3a0d87f42715"
+    adapter_name: "新疆农业职业技术大学"
+    category: "BACHELOR_AND_ASSOCIATE"
+    asset_js_path: "xjavtu.js"
+    import_url: "https://jxgl.xjavtu.edu.cn/jw-base/"
+    maintainer: "SleepDown课程表AI"
+    description: "登录新版正方教务系统后点击导入即可，支持选择学期与多校区节次作息自动适配。"

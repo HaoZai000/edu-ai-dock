@@ -1,0 +1,8 @@
+adapters:
+  - adapter_id: "SLEEPDOWN_AI_4442d6160e544038b5c7429673c72d89"
+    adapter_name: "佛山大学"
+    category: "BACHELOR_AND_ASSOCIATE"
+    asset_js_path: "fosu.js"
+    import_url: "https://100.fosu.edu.cn/"
+    maintainer: "SleepDown课程表AI"
+    description: "登录强智教务系统后点击导入即可，支持选择学期并自动写入 14 节作息时间（部分网络环境需校园网或 VPN）。"

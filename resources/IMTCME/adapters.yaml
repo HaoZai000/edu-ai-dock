@@ -1,0 +1,8 @@
+adapters:
+  - adapter_id: "SLEEPDOWN_AI_8190fb0c8e0545f6ac2e3a69d70318b6"
+    adapter_name: "内蒙古机电职业技术学院"
+    category: "BACHELOR_AND_ASSOCIATE"
+    asset_js_path: "imtcme.js"
+    import_url: "http://jwxt.imtcme.edu.cn/jwapp/sys/kcbcx/*default/index.do"
+    maintainer: "SleepDown课程表AI"
+    description: "登录教务系统并打开班级课表页面后点击导入，可自动识别班级代码并读取整学期课表与 12 节作息。"

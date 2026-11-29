@@ -1,0 +1,8 @@
+adapters:
+  - adapter_id: "SLEEPDOWN_AI_de5454c79f9f43b3ad660699ddd160f5"
+    adapter_name: "韩山师范学院"
+    category: "BACHELOR_AND_ASSOCIATE"
+    asset_js_path: "hstc.js"
+    import_url: "https://webvpn.hstc.edu.cn/https/77726476706e69737468656265737421fae00f9434246b1e7b0c9ce29b5b/eams/homeExt.action"
+    maintainer: "SleepDown课程表AI"
+    description: "通过 WebVPN 登录树维教务系统后点击导入即可，可选择学期并自动导入整学期课表与 12 节全校作息。"

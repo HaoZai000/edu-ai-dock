@@ -1,0 +1,8 @@
+adapters:
+  - adapter_id: "SLEEPDOWN_AI_253888e4e6424852a57bcdd5e07dc9ae"
+    adapter_name: "中南林业科技大学"
+    category: "BACHELOR_AND_ASSOCIATE"
+    asset_js_path: "csuft.js"
+    import_url: "https://webvpn.csuft.edu.cn/"
+    maintainer: "SleepDown课程表AI"
+    description: "通过 WebVPN 登录强智教务后点击导入，可选择学年学期并自动读取整学期课程、总周数与节次作息。"

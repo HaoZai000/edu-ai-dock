@@ -1,0 +1,8 @@
+adapters:
+  - adapter_id: "SLEEPDOWN_AI_8a23e6d163464d1ca562ed9de08ead69"
+    adapter_name: "潍坊学院"
+    category: "BACHELOR_AND_ASSOCIATE"
+    asset_js_path: "wfu.js"
+    import_url: "https://e.wfu.edu.cn/h5/"
+    maintainer: "SleepDown课程表AI"
+    description: "登录移动校园门户后点击导入即可，可选择学期，自动读取全学期课表、开学日期与节次作息。"

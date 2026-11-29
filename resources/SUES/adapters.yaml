@@ -1,0 +1,8 @@
+adapters:
+  - adapter_id: "SLEEPDOWN_AI_5bcbff7cccdc4cf9b356561437c1bc92"
+    adapter_name: "上海工程技术大学"
+    category: "BACHELOR_AND_ASSOCIATE"
+    asset_js_path: "sues.js"
+    import_url: "https://jxfw.sues.edu.cn/student/home"
+    maintainer: "SleepDown课程表AI"
+    description: "登录教务系统并打开「我的课表」页面等待课表加载完成后点击导入，保留每门课真实起止时间与开学日期（如校外无法打开，请连接校园网或 VPN）。"

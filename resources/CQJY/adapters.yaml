@@ -1,0 +1,8 @@
+adapters:
+  - adapter_id: "SLEEPDOWN_AI_533a416b981f488db1882ef92733b8ab"
+    adapter_name: "重庆交通职业学院"
+    category: "BACHELOR_AND_ASSOCIATE"
+    asset_js_path: "cqjy.js"
+    import_url: "https://jwpt.cqjy.edu.cn/jsxsd"
+    maintainer: "SleepDown课程表AI"
+    description: "登录强智教务后点击导入即可，支持选择学年学期，自动抓取整学期课表与节次作息。"

@@ -5,9 +5,25 @@
 # 新增学校：复制 resources/_template 改名成学校缩写，然后在这里登记一行。
 
 schools:
+  - id: "AHCME"
+    name: "安徽应用技术职业大学"
+    initial: "A"
+
   - id: "AHSTU"
     name: "安徽科技工程大学"
     initial: "A"
+
+  - id: "CDUT"
+    name: "成都理工大学"
+    initial: "C"
+
+  - id: "CQJY"
+    name: "重庆交通职业学院"
+    initial: "C"
+
+  - id: "CQUPT"
+    name: "重庆邮电大学"
+    initial: "C"
 
   - id: "CZJTU"
     name: "沧州交通学院"
@@ -57,6 +73,10 @@ schools:
     name: "福建江夏学院"
     initial: "F"
 
+  - id: "FOSU"
+    name: "佛山大学"
+    initial: "F"
+
   - id: "NUIT"
     name: "广东东软学院"
     initial: "G"
@@ -84,6 +104,18 @@ schools:
   - id: "GXUFE"
     name: "广西财经学院"
     initial: "G"
+
+  - id: "GXLVTC"
+    name: "广西物流职业技术学院"
+    initial: "G"
+
+  - id: "HSTC"
+    name: "韩山师范学院"
+    initial: "H"
+
+  - id: "HSXY"
+    name: "徽商职业学院"
+    initial: "H"
 
   - id: "HUWAI"
     name: "湖南外国语职业学院"
@@ -153,6 +185,14 @@ schools:
     name: "江门职业技术学院"
     initial: "J"
 
+  - id: "JHUN"
+    name: "江汉大学"
+    initial: "J"
+
+  - id: "JIT"
+    name: "金陵科技学院"
+    initial: "J"
+
   - id: "JXLSXY"
     name: "江西旅游商贸职业学院"
     initial: "J"
@@ -160,6 +200,10 @@ schools:
   - id: "LNXL"
     name: "辽宁中医药大学杏林学院"
     initial: "L"
+
+  - id: "IMTCME"
+    name: "内蒙古机电职业技术学院"
+    initial: "N"
 
   - id: "QDGC"
     name: "青岛工程职业学院"
@@ -193,9 +237,21 @@ schools:
     name: "山西工学院"
     initial: "S"
 
+  - id: "SUES"
+    name: "上海工程技术大学"
+    initial: "S"
+
   - id: "TJRA"
     name: "天津仁爱学院"
     initial: "T"
+
+  - id: "WFU"
+    name: "潍坊学院"
+    initial: "W"
+
+  - id: "WUHUES"
+    name: "武汉工程科技学院"
+    initial: "W"
 
   - id: "WTBU"
     name: "武汉工商学院"
@@ -237,6 +293,10 @@ schools:
     name: "西安建筑科技大学"
     initial: "X"
 
+  - id: "XJAVTU"
+    name: "新疆农业职业技术大学"
+    initial: "X"
+
   - id: "XMU"
     name: "厦门大学"
     initial: "X"
@@ -267,4 +327,12 @@ schools:
 
   - id: "ZSTP"
     name: "中山火炬职业技术学院"
+    initial: "Z"
+
+  - id: "ZJTIE"
+    name: "浙江经济职业技术学院"
+    initial: "Z"
+
+  - id: "CSUFT"
+    name: "中南林业科技大学"
     initial: "Z"

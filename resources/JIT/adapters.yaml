@@ -1,0 +1,8 @@
+adapters:
+  - adapter_id: "SLEEPDOWN_AI_5d8608fd682e4d609a032ef0d5986ef5"
+    adapter_name: "金陵科技学院"
+    category: "BACHELOR_AND_ASSOCIATE"
+    asset_js_path: "jit.js"
+    import_url: "https://jwxt.jit.edu.cn/"
+    maintainer: "SleepDown课程表AI"
+    description: "登录正方教务系统（或打开个人课表页）后点击导入，可切换学年学期并写入 11 节作息时间。"

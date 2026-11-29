@@ -1,0 +1,8 @@
+adapters:
+  - adapter_id: "SLEEPDOWN_AI_e09bd874fdfa493b9e157eb4d4d09345"
+    adapter_name: "重庆邮电大学"
+    category: "BACHELOR_AND_ASSOCIATE"
+    asset_js_path: "cqupt.js"
+    import_url: "https://jwzx.cqupt.edu.cn/kebiao/kb_stu.php"
+    maintainer: "SleepDown课程表AI"
+    description: "打开教务在线「按表格查询」整学期课表页面后点击导入，支持单双周与三节连上解析，并自动写入 12 节作息。"
