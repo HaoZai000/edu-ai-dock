@@ -1,0 +1,8 @@
+adapters:
+  - adapter_id: "SHMTU_01"
+    adapter_name: "上海海事大学SHMTU"
+    category: "BACHELOR_AND_ASSOCIATE"
+    asset_js_path: "shmtu.js"
+    import_url: "https://jwxt.shmtu.edu.cn/shmtu/courseTableForStd.action"
+    maintainer: "Nexio课程表"
+    description: "教务系统课表适配。登录后直接点导入即可，不需要手动进入课表页；脚本会自动读取学年学期和整学期课表，并在导入前二次确认。"

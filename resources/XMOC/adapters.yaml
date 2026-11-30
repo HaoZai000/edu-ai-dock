@@ -1,0 +1,8 @@
+adapters:
+  - adapter_id: "XMOC_01"
+    adapter_name: "厦门海洋职业技术学院XMOC"
+    category: "BACHELOR_AND_ASSOCIATE"
+    asset_js_path: "xmoc.js"
+    import_url: "http://59.57.242.167:81/njwsjd/#/login"
+    maintainer: "Nexio课程表"
+    description: "教务系统课表适配。登录后直接点导入即可，不需要手动进入课表页；脚本会自动读取学年学期、整学期课表与作息节次。导入前会二次确认。"

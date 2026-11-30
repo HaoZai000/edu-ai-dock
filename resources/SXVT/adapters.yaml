@@ -1,0 +1,8 @@
+adapters:
+  - adapter_id: "SXVT_01"
+    adapter_name: "绍兴职业技术学院SXVT"
+    category: "BACHELOR_AND_ASSOCIATE"
+    asset_js_path: "sxvt.js"
+    import_url: "https://sxvtc.jw.chaoxing.com/admin/?loginType=1"
+    maintainer: "Nexio课程表"
+    description: "教务系统课表适配。登录后直接点导入即可，不需要手动进入课表页；脚本会自动读取学年学期和整学期课表，并在导入前二次确认。"

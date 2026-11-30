@@ -6,3 +6,11 @@ adapters:
     import_url: "https://jw.qztc.edu.cn"
     maintainer: "Nexio课程表"
     description: "教务课表适配。需要先在教务系统打开「学生课表 / 我的课表」并选好学期，再点导入；脚本读取当前课表页，解析课程、教师、教室、周次和节次时间。导入前会二次确认。"
+
+  - adapter_id: "QZTC_02"
+    adapter_name: "泉州师范学院QZTC（新版教务）"
+    category: "BACHELOR_AND_ASSOCIATE"
+    asset_js_path: "qztc2.js"
+    import_url: "https://jw.qztc.edu.cn"
+    maintainer: "Nexio课程表"
+    description: "教务系统课表适配。登录后直接点导入即可，不需要手动进入课表页；脚本会自动读取学年学期和整学期课表，并在导入前二次确认。"

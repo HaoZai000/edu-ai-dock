@@ -45,6 +45,10 @@ schools:
     name: "长沙医学院"
     initial: "C"
 
+  - id: "CDYX"
+    name: "成都银杏酒店管理学院"
+    initial: "C"
+
   - id: "CDUTETC"
     name: "成都理工大学工程技术学院"
     initial: "C"
@@ -105,8 +109,16 @@ schools:
     name: "广西财经学院"
     initial: "G"
 
+  - id: "GDEP"
+    name: "广东工程职业技术学院"
+    initial: "G"
+
   - id: "GXLVTC"
     name: "广西物流职业技术学院"
+    initial: "G"
+
+  - id: "GYIST"
+    name: "贵阳信息科技学院"
     initial: "G"
 
   - id: "HSTC"
@@ -237,8 +249,24 @@ schools:
     name: "山西工学院"
     initial: "S"
 
+  - id: "SCAUZJ"
+    name: "华南农业大学珠江学院"
+    initial: "S"
+
+  - id: "SDAEU"
+    name: "山东农业工程学院"
+    initial: "S"
+
+  - id: "SHMTU"
+    name: "上海海事大学"
+    initial: "S"
+
   - id: "SUES"
     name: "上海工程技术大学"
+    initial: "S"
+
+  - id: "SXVT"
+    name: "绍兴职业技术学院"
     initial: "S"
 
   - id: "TJRA"
@@ -295,6 +323,10 @@ schools:
 
   - id: "XJAVTU"
     name: "新疆农业职业技术大学"
+    initial: "X"
+
+  - id: "XMOC"
+    name: "厦门海洋职业技术学院"
     initial: "X"
 
   - id: "XMU"
