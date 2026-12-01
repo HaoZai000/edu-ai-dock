@@ -285,8 +285,8 @@ schools:
     name: "绍兴职业技术学院"
     initial: "S"
 
-  - id: "CTGUY"
-    name: "三峡大学（研究生）"
+  - id: "CTGU"
+    name: "三峡大学"
     initial: "S"
 
   - id: "TJRA"

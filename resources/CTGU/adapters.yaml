@@ -1,0 +1,8 @@
+adapters:
+  - adapter_id: "CTGU_01"
+    adapter_name: "三峡大学研究生教务"
+    category: "POSTGRADUATE"
+    asset_js_path: "ctgu_postgraduate.js"
+    import_url: "http://yjsgl.ctgu.edu.cn/gmis5/home/stulogin"
+    maintainer: "Nexio课程表"
+    description: "研究生教务管理系统。登录后直接点导入即可，不需要手动进入课表页；脚本会自动读取学年学期与整学期课表。导入前会二次确认。"

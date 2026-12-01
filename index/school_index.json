@@ -1,6 +1,6 @@
 {
   "protocol_version": 1,
-  "version_id": "2026-12-01T15:58:02Z",
+  "version_id": "2026-12-01T16:00:37Z",
   "schools": [
     {
       "id": "AHCME",
@@ -1132,17 +1132,17 @@
       ]
     },
     {
-      "id": "CTGUY",
-      "name": "三峡大学（研究生）",
+      "id": "CTGU",
+      "name": "三峡大学",
       "initial": "S",
       "adapters": [
         {
-          "adapter_id": "CTGUY_01",
-          "adapter_name": "三峡大学（研究生）CTGUY",
-          "category": 2,
-          "asset_js_path": "resources/CTGUY/ctguy.js",
+          "adapter_id": "CTGU_01",
+          "adapter_name": "三峡大学研究生教务",
+          "category": 3,
+          "asset_js_path": "resources/CTGU/ctgu_postgraduate.js",
           "import_url": "http://yjsgl.ctgu.edu.cn/gmis5/home/stulogin",
-          "description": "教务系统课表适配。登录后直接点导入即可，不需要手动进入课表页；脚本会自动读取学年学期、整学期课表与作息节次。导入前会二次确认。",
+          "description": "研究生教务管理系统。登录后直接点导入即可，不需要手动进入课表页；脚本会自动读取学年学期与整学期课表。导入前会二次确认。",
           "maintainer": "Nexio课程表"
         }
       ]
