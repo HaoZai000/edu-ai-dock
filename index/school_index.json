@@ -1,6 +1,6 @@
 {
   "protocol_version": 1,
-  "version_id": "2026-12-01T03:06:47Z",
+  "version_id": "2026-12-01T15:58:02Z",
   "schools": [
     {
       "id": "AHCME",
@@ -1132,6 +1132,22 @@
       ]
     },
     {
+      "id": "CTGUY",
+      "name": "三峡大学（研究生）",
+      "initial": "S",
+      "adapters": [
+        {
+          "adapter_id": "CTGUY_01",
+          "adapter_name": "三峡大学（研究生）CTGUY",
+          "category": 2,
+          "asset_js_path": "resources/CTGUY/ctguy.js",
+          "import_url": "http://yjsgl.ctgu.edu.cn/gmis5/home/stulogin",
+          "description": "教务系统课表适配。登录后直接点导入即可，不需要手动进入课表页；脚本会自动读取学年学期、整学期课表与作息节次。导入前会二次确认。",
+          "maintainer": "Nexio课程表"
+        }
+      ]
+    },
+    {
       "id": "TJRA",
       "name": "天津仁爱学院",
       "initial": "T",
@@ -1447,6 +1463,22 @@
           "asset_js_path": "resources/ZYKJ/zykj.js",
           "import_url": "https://cas.zykj.edu.cn",
           "description": "EAMS 教务课表适配。登录统一认证并进入教务后直接点导入即可，不需要手动进入课表页；脚本会自动读取学期、整学期课表与教学周数。",
+          "maintainer": "Nexio课程表"
+        }
+      ]
+    },
+    {
+      "id": "ZJXU",
+      "name": "嘉兴大学",
+      "initial": "Z",
+      "adapters": [
+        {
+          "adapter_id": "ZJXU_01",
+          "adapter_name": "嘉兴大学ZJXU",
+          "category": 2,
+          "asset_js_path": "resources/ZJXU/zjxu.js",
+          "import_url": "https://jwzx.zjxu.edu.cn/jwglxt/xtgl/login_slogin.html",
+          "description": "教务系统课表适配。登录后直接点导入即可，不需要手动进入课表页；脚本会自动读取学年学期、整学期课表与作息节次。导入前会二次确认。",
           "maintainer": "Nexio课程表"
         }
       ]

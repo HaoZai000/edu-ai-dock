@@ -285,6 +285,10 @@ schools:
     name: "绍兴职业技术学院"
     initial: "S"
 
+  - id: "CTGUY"
+    name: "三峡大学（研究生）"
+    initial: "S"
+
   - id: "TJRA"
     name: "天津仁爱学院"
     initial: "T"
@@ -363,6 +367,10 @@ schools:
 
   - id: "ZYKJ"
     name: "中原科技学院"
+    initial: "Z"
+
+  - id: "ZJXU"
+    name: "嘉兴大学"
     initial: "Z"
 
   - id: "ZZKJ"
