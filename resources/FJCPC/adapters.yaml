@@ -1,0 +1,8 @@
+adapters:
+  - adapter_id: "FJCPC_01"
+    adapter_name: "福建船政交通职业学院FJCPC"
+    category: "BACHELOR_AND_ASSOCIATE"
+    asset_js_path: "fjcpc.js"
+    import_url: "https://sso1.fjcpc.edu.cn/casx/#/login?redirect_uri=aHR0cHM6Ly9zc28xLmZqY3BjLmVkdS5jbi9zc294L2F1dGh6L29hdXRoL2F1dGhvcml6ZT9hcHByb3ZhbF9wcm9tcHQ9YXV0byZjbGllbnRfaWQ9ZDA5OThhMDUtZTgwZS00OThlLTg5MzItMGFlZTMxNWNjODk4JmZsYWc9UkhNSF9NT0JJTEVfSlNUX1RZU0ZSWiZyZWRpcmVjdF91cmk9aHR0cHMlM0ElMkYlMkZhcHAuZmpjcGMuZWR1LmNuJTJGY3pkdGZ3bW9iaWxlJTJGc3NvJnJlc3BvbnNlX3R5cGU9Y29kZSZzdGF0ZT0"
+    maintainer: "Nexio课程表"
+    description: "教务系统课表适配。登录后直接点导入即可，不需要手动进入课表页；脚本会自动读取学年学期与整学期课表。作息未包含，使用默认时间。导入前会二次确认。"

@@ -1,6 +1,6 @@
 {
   "protocol_version": 1,
-  "version_id": "2026-12-01T03:00:02Z",
+  "version_id": "2026-12-01T03:06:47Z",
   "schools": [
     {
       "id": "AHCME",
@@ -211,6 +211,22 @@
       ]
     },
     {
+      "id": "CDAU",
+      "name": "成都农业科技职业学院",
+      "initial": "C",
+      "adapters": [
+        {
+          "adapter_id": "CDAU_01",
+          "adapter_name": "成都农业科技职业学院CDAU",
+          "category": 2,
+          "asset_js_path": "resources/CDAU/cdau.js",
+          "import_url": "https://jw.cdau.edu.cn/xtgl/login_slogin.html",
+          "description": "教务系统课表适配。登录后直接点导入即可，不需要手动进入课表页；脚本会自动读取学年学期、整学期课表与作息节次。导入前会二次确认。",
+          "maintainer": "Nexio课程表"
+        }
+      ]
+    },
+    {
       "id": "DLGC",
       "name": "大连工程学院",
       "initial": "D",
@@ -303,6 +319,22 @@
           "import_url": "https://100.fosu.edu.cn/",
           "description": "登录强智教务系统后点击导入即可，支持选择学期并自动写入 14 节作息时间（部分网络环境需校园网或 VPN）。",
           "maintainer": "SleepDown课程表AI"
+        }
+      ]
+    },
+    {
+      "id": "FJCPC",
+      "name": "福建船政交通职业学院",
+      "initial": "F",
+      "adapters": [
+        {
+          "adapter_id": "FJCPC_01",
+          "adapter_name": "福建船政交通职业学院FJCPC",
+          "category": 2,
+          "asset_js_path": "resources/FJCPC/fjcpc.js",
+          "import_url": "https://sso1.fjcpc.edu.cn/casx/#/login?redirect_uri=aHR0cHM6Ly9zc28xLmZqY3BjLmVkdS5jbi9zc294L2F1dGh6L29hdXRoL2F1dGhvcml6ZT9hcHByb3ZhbF9wcm9tcHQ9YXV0byZjbGllbnRfaWQ9ZDA5OThhMDUtZTgwZS00OThlLTg5MzItMGFlZTMxNWNjODk4JmZsYWc9UkhNSF9NT0JJTEVfSlNUX1RZU0ZSWiZyZWRpcmVjdF91cmk9aHR0cHMlM0ElMkYlMkZhcHAuZmpjcGMuZWR1LmNuJTJGY3pkdGZ3bW9iaWxlJTJGc3NvJnJlc3BvbnNlX3R5cGU9Y29kZSZzdGF0ZT0",
+          "description": "教务系统课表适配。登录后直接点导入即可，不需要手动进入课表页；脚本会自动读取学年学期与整学期课表。作息未包含，使用默认时间。导入前会二次确认。",
+          "maintainer": "Nexio课程表"
         }
       ]
     },
@@ -755,6 +787,38 @@
       ]
     },
     {
+      "id": "HAINU",
+      "name": "海南大学",
+      "initial": "H",
+      "adapters": [
+        {
+          "adapter_id": "HAINU_01",
+          "adapter_name": "海南大学HAINU",
+          "category": 2,
+          "asset_js_path": "resources/HAINU/hainu.js",
+          "import_url": "https://authserver.hainanu.edu.cn/authserver/login?service=https%3A%2F%2Fehall.hainanu.edu.cn%2Flogin%3FportalService%3Dhttps%253A%252F%252Fehall.hainanu.edu.cn%252Fdefault%252Findex.html%2523%252F#/home",
+          "description": "教务系统课表适配。登录后直接点导入即可，不需要手动进入课表页；脚本会自动读取学年学期、整学期课表与作息节次。导入前会二次确认。",
+          "maintainer": "Nexio课程表"
+        }
+      ]
+    },
+    {
+      "id": "HNFI",
+      "name": "湖南财经工业职业技术学院",
+      "initial": "H",
+      "adapters": [
+        {
+          "adapter_id": "HNFI_01",
+          "adapter_name": "湖南财经工业职业技术学院HNFI",
+          "category": 2,
+          "asset_js_path": "resources/HNFI/hnfi.js",
+          "import_url": "http://61.187.182.66:8080/jsxsd/",
+          "description": "教务系统课表适配。登录后直接点导入即可，不需要手动进入课表页；脚本会自动读取学年学期、整学期课表与作息节次。导入前会二次确认。",
+          "maintainer": "Nexio课程表"
+        }
+      ]
+    },
+    {
       "id": "JMPT",
       "name": "江门职业技术学院",
       "initial": "J",
@@ -1143,6 +1207,22 @@
           "asset_js_path": "resources/WHIT/whit.js",
           "import_url": "https://jwxt.whit.edu.cn/jwgl/jsp/app/xlogin.jsp",
           "description": "教务课表适配。登录教务系统后直接点导入即可；脚本会自动获取学号、选择学期，并读取整学期课表与节次作息。",
+          "maintainer": "Nexio课程表"
+        }
+      ]
+    },
+    {
+      "id": "WUIT",
+      "name": "武昌工学院",
+      "initial": "W",
+      "adapters": [
+        {
+          "adapter_id": "WUIT_01",
+          "adapter_name": "武昌工学院WUIT",
+          "category": 2,
+          "asset_js_path": "resources/WUIT/wuit.js",
+          "import_url": "https://jwglxt.wuit.cn/jwglxt/xtgl/login_slogin.html",
+          "description": "教务系统课表适配。登录后直接点导入即可，不需要手动进入课表页；脚本会自动读取学年学期、整学期课表与作息节次。导入前会二次确认。",
           "maintainer": "Nexio课程表"
         }
       ]

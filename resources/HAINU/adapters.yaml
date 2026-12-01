@@ -1,0 +1,8 @@
+adapters:
+  - adapter_id: "HAINU_01"
+    adapter_name: "海南大学HAINU"
+    category: "BACHELOR_AND_ASSOCIATE"
+    asset_js_path: "hainu.js"
+    import_url: "https://authserver.hainanu.edu.cn/authserver/login?service=https%3A%2F%2Fehall.hainanu.edu.cn%2Flogin%3FportalService%3Dhttps%253A%252F%252Fehall.hainanu.edu.cn%252Fdefault%252Findex.html%2523%252F#/home"
+    maintainer: "Nexio课程表"
+    description: "教务系统课表适配。登录后直接点导入即可，不需要手动进入课表页；脚本会自动读取学年学期、整学期课表与作息节次。导入前会二次确认。"

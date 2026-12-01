@@ -57,6 +57,10 @@ schools:
     name: "重庆师范大学"
     initial: "C"
 
+  - id: "CDAU"
+    name: "成都农业科技职业学院"
+    initial: "C"
+
   - id: "DLGC"
     name: "大连工程学院"
     initial: "D"
@@ -79,6 +83,10 @@ schools:
 
   - id: "FOSU"
     name: "佛山大学"
+    initial: "F"
+
+  - id: "FJCPC"
+    name: "福建船政交通职业学院"
     initial: "F"
 
   - id: "NUIT"
@@ -193,6 +201,14 @@ schools:
     name: "河北科技大学"
     initial: "H"
 
+  - id: "HAINU"
+    name: "海南大学"
+    initial: "H"
+
+  - id: "HNFI"
+    name: "湖南财经工业职业技术学院"
+    initial: "H"
+
   - id: "JMPT"
     name: "江门职业技术学院"
     initial: "J"
@@ -287,6 +303,10 @@ schools:
 
   - id: "WHIT"
     name: "芜湖职业技术大学"
+    initial: "W"
+
+  - id: "WUIT"
+    name: "武昌工学院"
     initial: "W"
 
   - id: "WUYI"
