@@ -1,0 +1,8 @@
+adapters:
+  - adapter_id: "SLEEPDOWN_AI_45686407cda746fbb4d2ce402376eaf6"
+    adapter_name: "广东碧桂园职业学院"
+    category: "BACHELOR_AND_ASSOCIATE"
+    asset_js_path: "bgypt.js"
+    import_url: "https://jwxt.bgypt.edu.cn/kbcx/xskbcxMobile_cxXskbcxIndex.html"
+    maintainer: "SleepDown课程表AI"
+    description: "登录正方移动教务并打开课表页后点击导入，可选择学年学期；自动读取教学周历、整学期课程、节次作息与学期总周数。"

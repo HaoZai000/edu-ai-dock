@@ -1,0 +1,8 @@
+adapters:
+  - adapter_id: "SLEEPDOWN_AI_34f002ddfe9b41da8d228fd98be1a9d5"
+    adapter_name: "长春电子科技学院"
+    category: "BACHELOR_AND_ASSOCIATE"
+    asset_js_path: "ccdz.js"
+    import_url: "https://stu2.changdian2001.com/Student"
+    maintainer: "SleepDown课程表AI"
+    description: "登录教学信息一体化服务平台后点击导入，自动读取整学期课表与实践课表，合并重复课程并写入开学日期与总周数。"

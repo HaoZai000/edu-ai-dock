@@ -1,0 +1,8 @@
+adapters:
+  - adapter_id: "SLEEPDOWN_AI_3bd85b184315470da3657336b8d58c82"
+    adapter_name: "广西轻工技师学院"
+    category: "BACHELOR_AND_ASSOCIATE"
+    asset_js_path: "gxqgjx.js"
+    import_url: "http://oa.gxqgjx.com/ynedut"
+    maintainer: "SleepDown课程表AI"
+    description: "登录 YN 智慧校园并打开学生课表页后点击导入，可选择学期，逐周读取整学期课程、节次作息与学期总周数。"

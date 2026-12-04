@@ -1,0 +1,8 @@
+adapters:
+  - adapter_id: "SLEEPDOWN_AI_1b2eeff4bce2410faac755df8cb0eaf3"
+    adapter_name: "运城职业技术大学"
+    category: "BACHELOR_AND_ASSOCIATE"
+    asset_js_path: "ycvt.js"
+    import_url: "http://60.222.227.197/jwglxt/"
+    maintainer: "SleepDown课程表AI"
+    description: "登录教务后在个人课表页选择学年学期再点击导入；自动读取整学期课程、校区作息与实践安排。校外入口为学校公布的独立地址。"

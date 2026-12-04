@@ -1,0 +1,8 @@
+adapters:
+  - adapter_id: "SLEEPDOWN_AI_ba82bb88da644e35aebd15dc2f849d9f"
+    adapter_name: "中国地质大学（武汉）"
+    category: "BACHELOR_AND_ASSOCIATE"
+    asset_js_path: "cug.js"
+    import_url: "https://sfrz.cug.edu.cn/authserver/login"
+    maintainer: "SleepDown课程表AI"
+    description: "统一身份认证进入本科教务后点击导入，可选择学年学期，读取整学期课程。"

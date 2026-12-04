@@ -1,0 +1,8 @@
+adapters:
+  - adapter_id: "SLEEPDOWN_AI_88ecb2d2446743a8bdb5acfe79a0b21d"
+    adapter_name: "东北农业大学"
+    category: "BACHELOR_AND_ASSOCIATE"
+    asset_js_path: "neau.js"
+    import_url: "https://webvpn.neau.edu.cn/"
+    maintainer: "SleepDown课程表AI"
+    description: "通过学校 WebVPN 登录教务后点击导入，自动读取当前学期课程、12 节作息与实践安排；仅校园网或 WebVPN 可访问。"

@@ -1,0 +1,8 @@
+adapters:
+  - adapter_id: "SLEEPDOWN_AI_fb11b723735441c29941c7ec8775f6f4"
+    adapter_name: "东莞职业技术学院"
+    category: "BACHELOR_AND_ASSOCIATE"
+    asset_js_path: "dgpt.js"
+    import_url: "https://jw.dgpt.edu.cn/jsxsd/framework/xsMain.jsp"
+    maintainer: "SleepDown课程表AI"
+    description: "登录强智教务后点击导入，可选择学年学期，读取学期理论课表全部周次并写入六个大节作息与学期总周数；仅校园网可访问。"

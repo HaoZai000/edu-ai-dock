@@ -428,3 +428,47 @@ schools:
   - id: "CSUFT"
     name: "中南林业科技大学"
     initial: "Z"
+
+  - id: "CQPUE"
+    name: "重庆工程职业技术大学"
+    initial: "C"
+
+  - id: "CCDZ"
+    name: "长春电子科技学院"
+    initial: "C"
+
+  - id: "CZIT"
+    name: "常州工学院"
+    initial: "C"
+
+  - id: "CUG"
+    name: "中国地质大学（武汉）"
+    initial: "Z"
+
+  - id: "DGPT"
+    name: "东莞职业技术学院"
+    initial: "D"
+
+  - id: "NEAU"
+    name: "东北农业大学"
+    initial: "D"
+
+  - id: "GXQGJX"
+    name: "广西轻工技师学院"
+    initial: "G"
+
+  - id: "BGYPT"
+    name: "广东碧桂园职业学院"
+    initial: "G"
+
+  - id: "HENAU"
+    name: "河南农业大学"
+    initial: "H"
+
+  - id: "SCPCFE"
+    name: "四川财经职业学院"
+    initial: "S"
+
+  - id: "YCVT"
+    name: "运城职业技术大学"
+    initial: "Y"
