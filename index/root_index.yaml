@@ -129,6 +129,18 @@ schools:
     name: "贵阳信息科技学院"
     initial: "G"
 
+  - id: "GLUTNN"
+    name: "桂林理工大学南宁分校"
+    initial: "G"
+
+  - id: "GXUST"
+    name: "广西科技大学"
+    initial: "G"
+
+  - id: "GXXD"
+    name: "广西现代职业技术学院"
+    initial: "G"
+
   - id: "HSTC"
     name: "韩山师范学院"
     initial: "H"
@@ -207,6 +219,18 @@ schools:
 
   - id: "HNFI"
     name: "湖南财经工业职业技术学院"
+    initial: "H"
+
+  - id: "HAINMC"
+    name: "海南医科大学"
+    initial: "H"
+
+  - id: "HBKJ"
+    name: "河北科技学院"
+    initial: "H"
+
+  - id: "HNAE"
+    name: "湖南汽车工程职业大学"
     initial: "H"
 
   - id: "JMPT"
@@ -289,8 +313,16 @@ schools:
     name: "三峡大学"
     initial: "S"
 
+  - id: "STIEI"
+    name: "上海电子信息职业技术学院"
+    initial: "S"
+
   - id: "TJRA"
     name: "天津仁爱学院"
+    initial: "T"
+
+  - id: "TJMC"
+    name: "天津海运职业学院"
     initial: "T"
 
   - id: "WFU"

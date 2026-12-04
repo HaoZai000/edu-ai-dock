@@ -1,0 +1,8 @@
+adapters:
+  - adapter_id: "STIEI_01"
+    adapter_name: "上海电子信息职业技术学院STIEI"
+    category: "BACHELOR_AND_ASSOCIATE"
+    asset_js_path: "stiei.js"
+    import_url: "https://os.stiei.edu.cn/auth/login?client_id=b03gp31BoUzKYv_yn7NUHySeCxqb2un_6vPHRjOF6Es&redirect_uri=https://jiaowunew.stiei.edu.cn&response_type=code"
+    maintainer: "Nexio课程表"
+    description: "教务系统课表适配。登录后直接点导入即可，不需要手动进入课表页；脚本会自动读取学年学期、整学期课表与作息节次。导入前会二次确认。"
