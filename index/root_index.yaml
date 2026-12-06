@@ -472,3 +472,7 @@ schools:
   - id: "YCVT"
     name: "运城职业技术大学"
     initial: "Y"
+
+  - id: "SCEMI"
+    name: "四川机电职业技术学院"
+    initial: "S"
