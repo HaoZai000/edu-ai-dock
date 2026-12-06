@@ -1,6 +1,6 @@
 {
   "protocol_version": 1,
-  "version_id": "2026-12-04T18:23:02Z",
+  "version_id": "2026-12-06T16:28:28Z",
   "schools": [
     {
       "id": "AHCME",
@@ -1880,6 +1880,22 @@
           "import_url": "http://60.222.227.197/jwglxt/",
           "description": "登录教务后在个人课表页选择学年学期再点击导入；自动读取整学期课程、校区作息与实践安排。校外入口为学校公布的独立地址。",
           "maintainer": "SleepDown课程表AI"
+        }
+      ]
+    },
+    {
+      "id": "SCEMI",
+      "name": "四川机电职业技术学院",
+      "initial": "S",
+      "adapters": [
+        {
+          "adapter_id": "SCEMI_AI_01",
+          "adapter_name": "四川机电职业技术学院",
+          "category": 2,
+          "asset_js_path": "resources/SCEMI/scemi.js",
+          "import_url": "http://192.168.73.155/personal-center",
+          "description": "四川机电职业技术学院正方新一代教务适配（仅校园网内可用：请从校内门户 192.168.73.155/personal-center 登录并进入教务 192.168.73.166/jwglxt 后导入）。支持选择学年学期，并按川机电院发〔2026〕7号文件为马家田校区第三教学楼、公共实训基地的第 3-4 节课程自动保留 10:20-11:55 错峰作息。",
+          "maintainer": "小漫君"
         }
       ]
     }
