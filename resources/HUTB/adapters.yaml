@@ -1,0 +1,8 @@
+adapters:
+  - adapter_id: "HUTB_01"
+    adapter_name: "湖南工商大学HUTB"
+    category: "BACHELOR_AND_ASSOCIATE"
+    asset_js_path: "hutb.js"
+    import_url: "https://cas.hutb.edu.cn/lyuapServer/login?service=http%3A%2F%2Fjwgl.hutb.edu.cn%2F"
+    maintainer: "Nexio课程表"
+    description: "教务系统课表适配。登录后直接点导入即可，不需要手动进入课表页；脚本会自动读取学年学期与整学期课表。作息未包含，使用默认时间。导入前会二次确认。"

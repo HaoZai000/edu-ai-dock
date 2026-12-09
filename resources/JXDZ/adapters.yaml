@@ -1,0 +1,8 @@
+adapters:
+  - adapter_id: "JXDZ_01"
+    adapter_name: "江西电子信息职业技术学院JXDZ"
+    category: "BACHELOR_AND_ASSOCIATE"
+    asset_js_path: "jxdz.js"
+    import_url: "https://report2.jw.chaoxing.com/report/reportJsp/showReport.jsp?v_ids=WGEyQ0FE4B3FCB8EE84772731C208CC38310EC178C15B4C016D3249C53DA90D0FF24C0C200B73B46567C78&v_xnxq=2026-2027-1&v_ydd=1&rpx=jxdzxy%2Fpkgl%2Fkbprint%2Fxskb.rpx&_sn=32dc52bf80f8b397c8c4239c5d116ab7c83b6ec65b08ce29de51c0a3460dbcb214084cc630456aa7bf565f958627e8033feb66bc151d8e2ea4bc36ec056418265c1c31d2a36996190abf5ec90c4e88e0dffe3ac82930b5fdcbfefea00265551156ab698a9050ac4ba74d6af00d810b33de6dbc6270914ed2bbfb12f02827e5dc6906d19ef86bb7b7f16c13463ec81"
+    maintainer: "Nexio课程表"
+    description: "教务系统课表适配。登录后直接点导入即可，不需要手动进入课表页；脚本会自动读取学年学期、整学期课表与作息节次。导入前会二次确认。"

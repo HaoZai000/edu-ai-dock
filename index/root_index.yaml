@@ -13,6 +13,10 @@ schools:
     name: "安徽科技工程大学"
     initial: "A"
 
+  - id: "BUCEA"
+    name: "北京建筑大学"
+    initial: "B"
+
   - id: "CDUT"
     name: "成都理工大学"
     initial: "C"
@@ -233,6 +237,26 @@ schools:
     name: "湖南汽车工程职业大学"
     initial: "H"
 
+  - id: "HBC"
+    name: "湖北商贸学院"
+    initial: "H"
+
+  - id: "HBGT"
+    name: "湖北国土资源职业学院"
+    initial: "H"
+
+  - id: "HTCRH"
+    name: "湖南高速铁路职业技术学院"
+    initial: "H"
+
+  - id: "HUUC"
+    name: "河南城建学院"
+    initial: "H"
+
+  - id: "HUTB"
+    name: "湖南工商大学"
+    initial: "H"
+
   - id: "JMPT"
     name: "江门职业技术学院"
     initial: "J"
@@ -247,6 +271,10 @@ schools:
 
   - id: "JXLSXY"
     name: "江西旅游商贸职业学院"
+    initial: "J"
+
+  - id: "JXDZ"
+    name: "江西电子信息职业技术学院"
     initial: "J"
 
   - id: "LNXL"
@@ -476,3 +504,7 @@ schools:
   - id: "SCEMI"
     name: "四川机电职业技术学院"
     initial: "S"
+
+  - id: "CPPU"
+    name: "中国人民警察大学"
+    initial: "Z"
