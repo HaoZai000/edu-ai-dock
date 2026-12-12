@@ -145,6 +145,14 @@ schools:
     name: "广西现代职业技术学院"
     initial: "G"
 
+  - id: "GDUPT"
+    name: "广东石油化工学院"
+    initial: "G"
+
+  - id: "GSAU"
+    name: "甘肃农业大学"
+    initial: "G"
+
   - id: "HSTC"
     name: "韩山师范学院"
     initial: "H"
@@ -257,6 +265,14 @@ schools:
     name: "湖南工商大学"
     initial: "H"
 
+  - id: "HBSI"
+    name: "河北软件职业技术学院"
+    initial: "H"
+
+  - id: "HNMU"
+    name: "湖南医药学院"
+    initial: "H"
+
   - id: "JMPT"
     name: "江门职业技术学院"
     initial: "J"
@@ -351,6 +367,10 @@ schools:
 
   - id: "TJMC"
     name: "天津海运职业学院"
+    initial: "T"
+
+  - id: "TZC"
+    name: "台州学院"
     initial: "T"
 
   - id: "WFU"

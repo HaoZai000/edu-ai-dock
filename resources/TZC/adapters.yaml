@@ -1,0 +1,8 @@
+adapters:
+  - adapter_id: "TZC_01"
+    adapter_name: "台州学院TZC"
+    category: "BACHELOR_AND_ASSOCIATE"
+    asset_js_path: "tzc.js"
+    import_url: "https://sso.tzc.edu.cn/login?service=https:%2F%2Fjwglxt.tzc.edu.cn%2Fsso%2Fjasiglogin"
+    maintainer: "Nexio课程表"
+    description: "教务系统课表适配。登录后直接点导入即可，不需要手动进入课表页；脚本会自动读取学年学期、整学期课表与作息节次。导入前会二次确认。"
