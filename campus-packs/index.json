@@ -800,6 +800,29 @@
         }
       ],
       "path": "packs/hbpu.json"
+    },
+    {
+      "id": "niit",
+      "name": "南京工业职业技术大学教务（金智 EMAP）",
+      "description": "南京工业职业技术大学教务系统（jwxt.niit.edu.cn，金智 EMAP）：在「前往获取」打开的统一身份认证页面完成登录（含手机验证）后导入 Cookie，可同步整学期课表，查询全部学期成绩与本学期考试安排。",
+      "version": "1.0.0",
+      "maintainer": "MAXINALL",
+      "category": "school",
+      "capabilities": [
+        {
+          "id": "timetable",
+          "title": "学期课表"
+        },
+        {
+          "id": "grades",
+          "title": "成绩查询"
+        },
+        {
+          "id": "exams",
+          "title": "考试安排"
+        }
+      ],
+      "path": "packs/niit.json"
     }
   ]
 }

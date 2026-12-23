@@ -1,0 +1,447 @@
+{
+  "protocol_version": 2,
+  "id": "niit",
+  "name": "南京工业职业技术大学教务（金智 EMAP）",
+  "version": "1.0.0",
+  "maintainer": "MAXINALL",
+  "category": "school",
+  "description": "南京工业职业技术大学教务系统（jwxt.niit.edu.cn，金智 EMAP）：在「前往获取」打开的统一身份认证页面完成登录（含手机验证）后导入 Cookie，可同步整学期课表，查询全部学期成绩与本学期考试安排。",
+  "fields": [
+    {
+      "key": "cookie",
+      "kind": "secret",
+      "required": true,
+      "label": "Cookie（点「前往获取」，完成统一身份认证和手机验证后导入）",
+      "group": "账号配置"
+    },
+    {
+      "key": "baseUrl",
+      "kind": "url",
+      "required": true,
+      "default": "https://auth.njuit.edu.cn/cas/login",
+      "label": "统一身份认证地址（「前往获取」打开的页面）",
+      "group": "教务设置"
+    }
+  ],
+  "defs": {
+    "base": "'https://jwxt.niit.edu.cn'",
+    "termCode": "let y = int(substring(today(), 0, 4)); let m = int(substring(today(), 5, 7)); (m >= 2 && m <= 7) ? str(y - 1) + '-' + str(y) + '-2' : str(y) + '-' + str(y + 1) + '-1'",
+    "fallbackTerms": "let t = str(termCode); let y = int(substring(t, 0, 4)); let s = substring(t, 10, 11); s == '1' ? [{'termCode': str(y) + '-' + str(y + 1) + '-2'}, {'termCode': str(y - 1) + '-' + str(y) + '-2'}] : [{'termCode': str(y) + '-' + str(y + 1) + '-1'}, {'termCode': str(y + 1) + '-' + str(y + 2) + '-1'}]",
+    "niitSlots": "['08:00-08:45', '08:55-09:40', '10:00-10:45', '10:55-11:40', '13:30-14:15', '14:25-15:10', '15:30-16:15', '16:25-17:10', '18:15-19:00', '19:10-19:55', '20:05-20:50']",
+    "maskWeeks": "fn(mask) { let m = str(mask); flatMap(range(0, len(m)), fn(i) { charAt(m, i) == '1' ? [i + 1] : [] }) }",
+    "hasTgc": "contains('; ' + trim(cookie), '; CASTGC=') || contains('; ' + trim(cookie), '; TGC=')",
+    "respSnippet": "let b = str(body); let waf = contains(b, '创宇盾') || contains(b, 'jiasule') || contains(b, '知道创宇'); let txt = trim(regexReplace(stripTags(regexReplace(regexReplace(b, '(?s)<style[^>]*>.*?</style>', ' '), '(?s)<script[^>]*>.*?</script>', ' ')), '\\s+', ' ')); (waf ? '[创宇盾防火墙拦截页] ' : '') + substring(txt, 0, 120)"
+  },
+  "prepare": [
+    {
+      "request": {
+        "method": "GET",
+        "url": "base + '/jwapp/sys/wdkb/*default/index.do'",
+        "headers": {
+          "Accept": "'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8'",
+          "Cookie": "trim(cookie)",
+          "User-Agent": "'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36'",
+          "Accept-Language": "'zh-CN,zh;q=0.9'"
+        },
+        "raw": true,
+        "manualRedirect": true,
+        "acceptHttpError": true
+      },
+      "outputs": [
+        [
+          "visitStatus",
+          "str(httpStatus) + ' ' + finalUrl"
+        ]
+      ]
+    },
+    {
+      "request": {
+        "method": "GET",
+        "url": "base + '/jwapp/sys/emaphome/portal/index.do'",
+        "headers": {
+          "Accept": "'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8'",
+          "User-Agent": "'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36'",
+          "Accept-Language": "'zh-CN,zh;q=0.9'"
+        },
+        "raw": true,
+        "manualRedirect": true,
+        "acceptHttpError": true
+      },
+      "outputs": [
+        [
+          "portalStatus",
+          "str(httpStatus) + ' ' + finalUrl + ' [' + substring(trim(regexReplace(stripTags(str(body)), '\\\\s+', ' ')), 0, 40) + ']'"
+        ]
+      ]
+    },
+    {
+      "request": {
+        "method": "GET",
+        "url": "base + '/jwapp/sys/wdkb/*default/index.do'",
+        "headers": {
+          "Accept": "'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8'",
+          "User-Agent": "'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36'",
+          "Accept-Language": "'zh-CN,zh;q=0.9'"
+        },
+        "raw": true,
+        "manualRedirect": true,
+        "acceptHttpError": true
+      },
+      "outputs": [
+        [
+          "settleStatus",
+          "str(httpStatus) + ' ' + finalUrl"
+        ]
+      ]
+    },
+    {
+      "request": {
+        "method": "POST",
+        "url": "base + '/jwapp/sys/wdkb/modules/xskcb/cxxszhxqkb.do'",
+        "headers": {
+          "X-Requested-With": "'XMLHttpRequest'",
+          "Accept": "'application/json, text/javascript, */*; q=0.01'",
+          "Referer": "base + '/jwapp/sys/wdkb/*default/index.do'",
+          "User-Agent": "'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36'",
+          "Accept-Language": "'zh-CN,zh;q=0.9'"
+        },
+        "body": [
+          [
+            "XNXQDM",
+            "termCode"
+          ]
+        ],
+        "raw": true,
+        "acceptHttpError": true
+      },
+      "check": "httpStatus == 200 && contains(body, '\"datas\"')",
+      "message": "'教务没有返回课表数据（HTTP ' + str(httpStatus) + '，最终地址 ' + finalUrl + '）。导入的 Cookie ' + (hasTgc ? '包含' : '不包含') + '统一身份认证票据(CASTGC/TGC)。首次打开子应用：' + visitStatus + '；门户：' + portalStatus + '；再次打开：' + settleStatus + '。返回内容片段：' + respSnippet + '。请截图这条提示反馈'",
+      "error": "教务登录状态校验失败",
+      "outputs": []
+    }
+  ],
+  "capabilities": [
+    {
+      "id": "timetable",
+      "kind": "timetable",
+      "title": "学期课表",
+      "action": "同步课表",
+      "request": {
+        "method": "POST",
+        "url": "base + '/jwapp/sys/wdkb/modules/xskcb/cxxszhxqkb.do'",
+        "headers": {
+          "X-Requested-With": "'XMLHttpRequest'",
+          "Accept": "'application/json, text/javascript, */*; q=0.01'",
+          "Referer": "base + '/jwapp/sys/wdkb/*default/index.do'",
+          "User-Agent": "'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36'",
+          "Accept-Language": "'zh-CN,zh;q=0.9'"
+        },
+        "body": [
+          [
+            "XNXQDM",
+            "termCode"
+          ]
+        ]
+      },
+      "once": true,
+      "probe": false,
+      "term": "termCode",
+      "maxSections": "11",
+      "timeSlots": "niitSlots",
+      "rows": "filter(largestRows(body), fn(r) { len(trim(str(pick(r, ['KCM'])))) > 0 && int(pick(r, ['SKXQ'])) >= 1 && int(pick(r, ['SKXQ'])) <= 7 && int(pick(r, ['KSJC'])) >= 1 && int(pick(r, ['JSJC'])) >= 1 && len(maskWeeks(pick(r, ['SKZC']))) > 0 })",
+      "row": {
+        "name": "trim(str(pick(row, ['KCM'])))",
+        "code": "trim(str(pick(row, ['KCH'])))",
+        "group": "trim(str(pick(row, ['KXH'])))",
+        "teacher": "let t = trim(str(pick(row, ['SKJS']))); len(t) == 0 ? '待定' : trim(split(t, '/')[0])",
+        "room": "let p = trim(str(pick(row, ['JASMC']))); len(p) == 0 ? '待定' : p",
+        "sections": "[int(pick(row, ['KSJC'])), int(pick(row, ['JSJC']))]",
+        "note": "trim(str(pick(row, ['ZCMC'])))",
+        "day": "int(pick(row, ['SKXQ']))",
+        "weeks": "maskWeeks(pick(row, ['SKZC']))"
+      },
+      "fallback": {
+        "candidates": "fallbackTerms",
+        "maxTries": 2
+      }
+    },
+    {
+      "id": "grades",
+      "kind": "records",
+      "title": "成绩查询",
+      "action": "查询成绩",
+      "request": {
+        "method": "POST",
+        "url": "base + '/jwapp/sys/cjcx/modules/cjcx/xscjcx.do'",
+        "headers": {
+          "X-Requested-With": "'XMLHttpRequest'",
+          "Accept": "'application/json, text/javascript, */*; q=0.01'",
+          "Referer": "base + '/jwapp/sys/cjcx/*default/index.do'",
+          "User-Agent": "'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36'",
+          "Accept-Language": "'zh-CN,zh;q=0.9'"
+        },
+        "body": [
+          [
+            "querySetting",
+            "'[{\"name\":\"SFYX\",\"caption\":\"是否有效\",\"linkOpt\":\"AND\",\"builderList\":\"cbl_m_List\",\"builder\":\"m_value_equal\",\"value\":\"1\",\"value_display\":\"是\"},{\"name\":\"SHOWMAXCJ\",\"caption\":\"显示最高成绩\",\"linkOpt\":\"AND\",\"builderList\":\"cbl_m_List\",\"builder\":\"m_value_equal\",\"value\":\"0\",\"value_display\":\"否\"}]'"
+          ],
+          [
+            "*order",
+            "'-XNXQDM,-KCH,-KXH'"
+          ],
+          [
+            "pageSize",
+            "str(pageSize)"
+          ],
+          [
+            "pageNumber",
+            "str(page)"
+          ]
+        ]
+      },
+      "pagination": {
+        "size": 100,
+        "total": "int(body['datas']['xscjcx']['totalSize'])",
+        "maxPages": 20
+      },
+      "check": "body['datas'] != null && body['datas']['xscjcx'] != null",
+      "error": "成绩查询失败：教务没有返回成绩数据。请重新点「前往获取」，完成统一身份认证和手机验证后再导入",
+      "rows": "body['datas']['xscjcx']['rows'] == null ? [] : body['datas']['xscjcx']['rows']",
+      "rowTitle": "trim(str(pick(row, ['XSKCM', 'KCM'])))",
+      "columns": [
+        {
+          "label": "学期",
+          "expr": "trim(str(pick(row, ['XNXQDM_DISPLAY', 'XNXQDM'])))",
+          "key": "term"
+        },
+        {
+          "label": "成绩",
+          "expr": "let s = trim(str(pick(row, ['XSZCJMC', 'DJCJMC']))); len(s) > 0 ? s : trim(str(pick(row, ['ZCJ'])))",
+          "key": "score"
+        },
+        {
+          "label": "总评分",
+          "expr": "trim(str(pick(row, ['ZCJ'])))"
+        },
+        {
+          "label": "学分",
+          "expr": "trim(str(pick(row, ['XF'])))",
+          "key": "credits"
+        },
+        {
+          "label": "绩点",
+          "expr": "trim(str(pick(row, ['XFJD'])))"
+        },
+        {
+          "label": "课程性质",
+          "expr": "trim(str(pick(row, ['KCXZDM_DISPLAY'])))",
+          "key": "type"
+        },
+        {
+          "label": "课程类别",
+          "expr": "trim(str(pick(row, ['KCLBDM_DISPLAY'])))",
+          "key": "category"
+        },
+        {
+          "label": "课程号",
+          "expr": "trim(str(pick(row, ['KCH'])))"
+        },
+        {
+          "label": "考试类型",
+          "expr": "trim(str(pick(row, ['KSLXDM_DISPLAY'])))"
+        },
+        {
+          "label": "修读方式",
+          "expr": "trim(str(pick(row, ['CXCKDM_DISPLAY'])))"
+        },
+        {
+          "label": "是否及格",
+          "expr": "trim(str(pick(row, ['SFJG_DISPLAY'])))"
+        }
+      ],
+      "prepare": [
+        {
+          "request": {
+            "method": "GET",
+            "url": "base + '/jwapp/sys/cjcx/*default/index.do'",
+            "headers": {
+              "Accept": "'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8'",
+              "Cookie": "trim(cookie)",
+              "User-Agent": "'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36'",
+              "Accept-Language": "'zh-CN,zh;q=0.9'"
+            },
+            "raw": true,
+            "manualRedirect": true,
+            "acceptHttpError": true
+          },
+          "outputs": [
+            [
+              "visitStatus",
+              "str(httpStatus) + ' ' + finalUrl"
+            ]
+          ]
+        },
+        {
+          "request": {
+            "method": "GET",
+            "url": "base + '/jwapp/sys/emaphome/portal/index.do'",
+            "headers": {
+              "Accept": "'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8'",
+              "User-Agent": "'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36'",
+              "Accept-Language": "'zh-CN,zh;q=0.9'"
+            },
+            "raw": true,
+            "manualRedirect": true,
+            "acceptHttpError": true
+          },
+          "outputs": [
+            [
+              "portalStatus",
+              "str(httpStatus) + ' ' + finalUrl + ' [' + substring(trim(regexReplace(stripTags(str(body)), '\\\\s+', ' ')), 0, 40) + ']'"
+            ]
+          ]
+        },
+        {
+          "request": {
+            "method": "GET",
+            "url": "base + '/jwapp/sys/cjcx/*default/index.do'",
+            "headers": {
+              "Accept": "'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8'",
+              "User-Agent": "'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36'",
+              "Accept-Language": "'zh-CN,zh;q=0.9'"
+            },
+            "raw": true,
+            "manualRedirect": true,
+            "acceptHttpError": true
+          },
+          "outputs": [
+            [
+              "settleStatus",
+              "str(httpStatus) + ' ' + finalUrl + ' [' + substring(trim(regexReplace(stripTags(str(body)), '\\\\s+', ' ')), 0, 40) + ']'"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "exams",
+      "kind": "records",
+      "title": "考试安排",
+      "action": "查询考试",
+      "request": {
+        "method": "POST",
+        "url": "base + '/jwapp/sys/studentWdksapApp/WdksapController/cxxsksap.do'",
+        "headers": {
+          "X-Requested-With": "'XMLHttpRequest'",
+          "Accept": "'application/json, text/javascript, */*; q=0.01'",
+          "Referer": "base + '/jwapp/sys/studentWdksapApp/*default/index.do'",
+          "User-Agent": "'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36'",
+          "Accept-Language": "'zh-CN,zh;q=0.9'"
+        },
+        "body": [
+          [
+            "requestParamStr",
+            "'{\"XNXQDM\":\"' + termCode + '\",\"*order\":\"-KSRQ,-KSSJMS\"}'"
+          ]
+        ]
+      },
+      "check": "body['datas'] != null && body['datas']['cxxsksap'] != null",
+      "error": "考试安排查询失败：教务没有返回考试数据。请重新点「前往获取」，完成统一身份认证和手机验证后再导入",
+      "rows": "body['datas']['cxxsksap']['rows'] == null ? [] : body['datas']['cxxsksap']['rows']",
+      "rowTitle": "trim(str(pick(row, ['KCM'])))",
+      "columns": [
+        {
+          "label": "时间",
+          "expr": "let s = trim(str(pick(row, ['KSSJMS']))); len(s) > 0 ? s : trim(trim(str(pick(row, ['KSRQ']))) + ' ' + trim(str(pick(row, ['KSKSSJ']))) + '-' + trim(str(pick(row, ['KSJSSJ']))))",
+          "key": "time"
+        },
+        {
+          "label": "地点",
+          "expr": "trim(str(pick(row, ['JASMC'])))",
+          "key": "location"
+        },
+        {
+          "label": "座位号",
+          "expr": "trim(str(pick(row, ['ZWH'])))",
+          "key": "seat"
+        },
+        {
+          "label": "考试名称",
+          "expr": "trim(str(pick(row, ['KSMC'])))",
+          "key": "examName"
+        },
+        {
+          "label": "监考教师",
+          "expr": "trim(str(pick(row, ['ZJJSXM'])))"
+        },
+        {
+          "label": "课程号",
+          "expr": "trim(str(pick(row, ['KCH'])))"
+        }
+      ],
+      "prepare": [
+        {
+          "request": {
+            "method": "GET",
+            "url": "base + '/jwapp/sys/studentWdksapApp/*default/index.do'",
+            "headers": {
+              "Accept": "'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8'",
+              "Cookie": "trim(cookie)",
+              "User-Agent": "'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36'",
+              "Accept-Language": "'zh-CN,zh;q=0.9'"
+            },
+            "raw": true,
+            "manualRedirect": true,
+            "acceptHttpError": true
+          },
+          "outputs": [
+            [
+              "visitStatus",
+              "str(httpStatus) + ' ' + finalUrl"
+            ]
+          ]
+        },
+        {
+          "request": {
+            "method": "GET",
+            "url": "base + '/jwapp/sys/emaphome/portal/index.do'",
+            "headers": {
+              "Accept": "'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8'",
+              "User-Agent": "'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36'",
+              "Accept-Language": "'zh-CN,zh;q=0.9'"
+            },
+            "raw": true,
+            "manualRedirect": true,
+            "acceptHttpError": true
+          },
+          "outputs": [
+            [
+              "portalStatus",
+              "str(httpStatus) + ' ' + finalUrl + ' [' + substring(trim(regexReplace(stripTags(str(body)), '\\\\s+', ' ')), 0, 40) + ']'"
+            ]
+          ]
+        },
+        {
+          "request": {
+            "method": "GET",
+            "url": "base + '/jwapp/sys/studentWdksapApp/*default/index.do'",
+            "headers": {
+              "Accept": "'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8'",
+              "User-Agent": "'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36'",
+              "Accept-Language": "'zh-CN,zh;q=0.9'"
+            },
+            "raw": true,
+            "manualRedirect": true,
+            "acceptHttpError": true
+          },
+          "outputs": [
+            [
+              "settleStatus",
+              "str(httpStatus) + ' ' + finalUrl + ' [' + substring(trim(regexReplace(stripTags(str(body)), '\\\\s+', ' ')), 0, 40) + ']'"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}
