@@ -800,6 +800,25 @@
         }
       ],
       "path": "packs/hbpu.json"
+    },
+    {
+      "id": "neau",
+      "name": "东北农业大学教务（清元优软 URP）",
+      "description": "东北农业大学 WebVPN 学生系统（清元优软 URP）：登录 WebVPN 后进入“学生系统入口”，导入教务 Cookie，可同步当前学期课表并查询全部学期成绩。教务登录需图形验证码，故采用 Cookie 模式。",
+      "version": "1.0.0",
+      "maintainer": "NexioSchedule",
+      "category": "school",
+      "capabilities": [
+        {
+          "id": "timetable",
+          "title": "学期课表"
+        },
+        {
+          "id": "grades",
+          "title": "成绩查询"
+        }
+      ],
+      "path": "packs/neau.json"
     }
   ]
 }
