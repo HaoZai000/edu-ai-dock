@@ -1,0 +1,185 @@
+{
+  "protocol_version": 2,
+  "id": "neau",
+  "name": "东北农业大学教务（清元优软 URP）",
+  "version": "1.0.0",
+  "maintainer": "NexioSchedule",
+  "category": "school",
+  "description": "东北农业大学 WebVPN 学生系统（清元优软 URP）：登录 WebVPN 后进入“学生系统入口”，导入教务 Cookie，可同步当前学期课表并查询全部学期成绩。教务登录需图形验证码，故采用 Cookie 模式。",
+  "fields": [
+    {
+      "key": "cookie",
+      "label": "教务 Cookie（WebVPN 学生系统）",
+      "kind": "secret",
+      "required": true,
+      "group": "账号配置"
+    },
+    {
+      "key": "baseUrl",
+      "label": "教务地址",
+      "kind": "url",
+      "required": true,
+      "default": "https://zhjwxs-443.webvpn.neau.edu.cn",
+      "group": "教务设置"
+    }
+  ],
+  "prepare": [
+    {
+      "request": {
+        "method": "GET",
+        "url": "trim(baseUrl) + '/student/courseSelect/thisSemesterCurriculum/index'",
+        "headers": {
+          "Cookie": "trim(cookie)"
+        },
+        "raw": true
+      },
+      "check": "contains(finalUrl, '/student/courseSelect/thisSemesterCurriculum/index')",
+      "error": "Cookie 无效或已过期：请登录 WebVPN 的“学生系统入口”后重新导入教务 Cookie"
+    }
+  ],
+  "defs": {
+    "fmtTime": "fn(t) { let a = regexFirst(str(t), '([0-9]{1,2}):?([0-9]{2})', 1); let b = regexFirst(str(t), '([0-9]{1,2}):?([0-9]{2})', 2); len(a) > 0 && len(b) > 0 ? padStart(a, 2, '0') + ':' + b : '' }",
+    "termByDate": "let y = substring(today(), 0, 4); let yi = int(y); let m = int(substring(today(), 5, 7)); let by = m >= 8 ? y : str(yi - 1); let tn = (m >= 8 || m == 1) ? '1' : '2'; by + '-' + str(int(by) + 1) + '-' + tn",
+    "gradeVal": "fn(row, key, idx) { substring(str(row), 0, 1) == '[' ? str(row[idx]) : str(row[key]) }",
+    "gradeScore": "fn(row) { substring(str(row), 0, 1) == '[' ? str(row[10]) : (str(row['CJLRFSDM']) == '002' ? str(row['DJM']) : (row['KCCJ'] != null ? str(row['KCCJ']) : str(row[10]))) }"
+  },
+  "capabilities": [
+    {
+      "id": "timetable",
+      "kind": "timetable",
+      "title": "学期课表",
+      "action": "同步课表",
+      "request": {
+        "method": "POST",
+        "url": "trim(baseUrl) + '/student/courseSelect/thisSemesterCurriculum/ajaxStudentSchedule/callback'",
+        "headers": {
+          "Cookie": "trim(cookie)",
+          "X-Requested-With": "'XMLHttpRequest'",
+          "Accept": "'application/json, text/javascript, */*; q=0.01'",
+          "Referer": "trim(baseUrl) + '/student/courseSelect/thisSemesterCurriculum/index'"
+        },
+        "body": [
+          [
+            "planCode",
+            "''"
+          ]
+        ]
+      },
+      "once": true,
+      "mergeAdjacent": false,
+      "term": "let gs = body['dateList'];\nlet t = gs != null && len(gs) > 0 && gs[0]['selectCourseList'] != null && len(gs[0]['selectCourseList']) > 0 ? substring(str(gs[0]['selectCourseList'][0]['id']['executiveEducationPlanNumber']), 0, 11) : '';\nlen(t) > 0 ? t : termByDate",
+      "maxSections": "12",
+      "timeSlots": "let arr = body['jcsjbs'] == null ? [] : body['jcsjbs'];\nflatMap(range(1, 13), fn(n) {\n  let hit = filter(arr, fn(x) { x['jc'] != null && int(x['jc']) == n });\n  let s = len(hit) > 0 ? fmtTime(hit[0]['kssj']) : '';\n  let e = len(hit) > 0 ? fmtTime(hit[0]['jssj']) : '';\n  len(s) > 0 && len(e) > 0 ? [{number: n, startTime: s, endTime: e}] : []\n})",
+      "rows": "let groups = body['dateList'];\nlet out = groups == null ? [] : flatMap(groups, fn(g) {\n  let courses = g['selectCourseList'];\n  courses == null ? [] : flatMap(courses, fn(c) {\n    let places = c['timeAndPlaceList'];\n    places == null ? [] : flatMap(places, fn(t) {\n      let mask = str(t['classWeek']);\n      let weeks = flatMap(range(0, len(mask)), fn(i) { charAt(mask, i) == '1' ? [i + 1] : [] });\n      let start = t['classSessions'] == null ? 0 : int(t['classSessions']);\n      let count = t['continuingSession'] == null ? 0 : int(t['continuingSession']);\n      let day = t['classDay'] == null ? 0 : int(t['classDay']);\n      let cn = trim(str(c['courseName']));\n      let tn = trim(str(t['coureName']));\n      let name = len(cn) > 0 ? cn : tn;\n      let a = trim(str(c['attendClassTeacher']));\n      let b = trim(str(t['courseTeacher']));\n      let teacher = replace(len(b) > 0 ? b : a, '*', '');\n      let room = join(filter([trim(str(t['campusName'])), trim(str(t['teachingBuildingName'])), trim(str(t['classroomName']))], fn(x) { len(x) > 0 }), ' ');\n      [{\n        name: name,\n        code: str(c['id']['coureNumber']),\n        group: str(c['id']['coureSequenceNumber']),\n        teacher: teacher,\n        room: room,\n        sections: [start, start + count - 1],\n        day: day,\n        weeks: weeks,\n        note: ''\n      }]\n    })\n  })\n});\nfilter(out, fn(r) { len(r['name']) > 0 && r['day'] >= 1 && r['day'] <= 7 && len(r['weeks']) > 0 && r['sections'][0] >= 1 && r['sections'][0] <= 12 && r['sections'][1] >= r['sections'][0] && r['sections'][1] <= 12 })",
+      "row": {
+        "name": "str(row['name'])",
+        "code": "str(row['code'])",
+        "group": "str(row['group'])",
+        "teacher": "str(row['teacher'])",
+        "room": "str(row['room'])",
+        "sections": "row['sections']",
+        "note": "str(row['note'])",
+        "day": "int(row['day'])",
+        "weeks": "row['weeks']"
+      }
+    },
+    {
+      "id": "grades",
+      "kind": "records",
+      "title": "成绩查询",
+      "action": "查询成绩",
+      "prepare": [
+        {
+          "request": {
+            "method": "GET",
+            "url": "trim(baseUrl) + '/student/integratedQuery/scoreQuery/allTermScores/index'",
+            "headers": {
+              "Cookie": "trim(cookie)"
+            },
+            "raw": true
+          },
+          "check": "regexFirst(body, '/scoreQuery/[^/]+/allTermScores/data', 0) != ''",
+          "error": "成绩页面加载失败：请重新登录教务并导入新的 Cookie",
+          "outputs": [
+            [
+              "gradeToken",
+              "regexFirst(body, '/scoreQuery/([^/]+)/allTermScores/data', 1)"
+            ]
+          ]
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "trim(baseUrl) + '/student/integratedQuery/scoreQuery/' + gradeToken + '/allTermScores/data'",
+        "headers": {
+          "Cookie": "trim(cookie)",
+          "X-Requested-With": "'XMLHttpRequest'",
+          "Accept": "'application/json, text/javascript, */*; q=0.01'",
+          "Referer": "trim(baseUrl) + '/student/integratedQuery/scoreQuery/allTermScores/index'"
+        },
+        "body": [
+          [
+            "zxjxjhh",
+            "''"
+          ],
+          [
+            "kch",
+            "''"
+          ],
+          [
+            "kcm",
+            "''"
+          ],
+          [
+            "pageNum",
+            "str(page)"
+          ],
+          [
+            "pageSize",
+            "str(pageSize)"
+          ]
+        ]
+      },
+      "pagination": {
+        "size": 100,
+        "total": "let t = body['list']['pageContext']['totalCount']; t == null ? 0 : int(t)",
+        "maxPages": 20
+      },
+      "rows": "body['list']['records'] == null ? [] : body['list']['records']",
+      "rowTitle": "gradeVal(row, 'KCM', 4)",
+      "columns": [
+        {
+          "label": "学期",
+          "expr": "gradeVal(row, 'ZXJXJHM', 1)",
+          "key": "term"
+        },
+        {
+          "label": "课程",
+          "expr": "gradeVal(row, 'KCM', 4)"
+        },
+        {
+          "label": "成绩",
+          "expr": "gradeScore(row)",
+          "key": "score"
+        },
+        {
+          "label": "学分",
+          "expr": "gradeVal(row, 'XF', 6)",
+          "key": "credits"
+        },
+        {
+          "label": "课程属性",
+          "expr": "gradeVal(row, 'KCSXMC', 8)",
+          "key": "type"
+        },
+        {
+          "label": "课程类别",
+          "expr": "gradeVal(row, 'KCLXMC', 9)",
+          "key": "category"
+        }
+      ],
+      "check": "body['list'] != null && body['list']['pageContext'] != null",
+      "error": "成绩查询失败：请重新导入教务 Cookie 后重试"
+    }
+  ]
+}
