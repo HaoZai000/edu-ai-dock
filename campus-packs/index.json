@@ -1003,6 +1003,29 @@
         }
       ],
       "path": "packs/sdju.json"
+    },
+    {
+      "id": "nuc",
+      "name": "中北大学（本科教务）",
+      "description": "使用中北大学企业微信登录智慧门户。认证后自动进入教务系统并保存本机登录状态。如停在门户，请点「业务系统」→「教务系统」。",
+      "version": "1.1.1",
+      "maintainer": "liufengzhiqiao",
+      "category": "school",
+      "capabilities": [
+        {
+          "id": "timetable",
+          "title": "学期课表"
+        },
+        {
+          "id": "grades",
+          "title": "成绩查询"
+        },
+        {
+          "id": "exams",
+          "title": "考试安排"
+        }
+      ],
+      "path": "packs/nuc.json"
     }
   ]
 }
