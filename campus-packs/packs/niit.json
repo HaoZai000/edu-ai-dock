@@ -2,7 +2,7 @@
   "protocol_version": 2,
   "id": "niit",
   "name": "南京工业职业技术大学教务（金智 EMAP）",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "maintainer": "MAXINALL",
   "category": "school",
   "description": "南京工业职业技术大学教务系统（jwxt.niit.edu.cn，金智 EMAP）：在「前往获取」打开的统一身份认证页面完成登录（含手机验证）后导入 Cookie，可同步整学期课表，查询全部学期成绩与本学期考试安排。",
@@ -29,8 +29,14 @@
     "fallbackTerms": "let t = str(termCode); let y = int(substring(t, 0, 4)); let s = substring(t, 10, 11); s == '1' ? [{'termCode': str(y) + '-' + str(y + 1) + '-2'}, {'termCode': str(y - 1) + '-' + str(y) + '-2'}] : [{'termCode': str(y) + '-' + str(y + 1) + '-1'}, {'termCode': str(y + 1) + '-' + str(y + 2) + '-1'}]",
     "niitSlots": "['08:00-08:45', '08:55-09:40', '10:00-10:45', '10:55-11:40', '13:30-14:15', '14:25-15:10', '15:30-16:15', '16:25-17:10', '18:15-19:00', '19:10-19:55', '20:05-20:50']",
     "maskWeeks": "fn(mask) { let m = str(mask); flatMap(range(0, len(m)), fn(i) { charAt(m, i) == '1' ? [i + 1] : [] }) }",
-    "hasTgc": "contains('; ' + trim(cookie), '; CASTGC=') || contains('; ' + trim(cookie), '; TGC=')",
-    "respSnippet": "let b = str(body); let waf = contains(b, '创宇盾') || contains(b, 'jiasule') || contains(b, '知道创宇'); let txt = trim(regexReplace(stripTags(regexReplace(regexReplace(b, '(?s)<style[^>]*>.*?</style>', ' '), '(?s)<script[^>]*>.*?</script>', ' ')), '\\s+', ' ')); (waf ? '[创宇盾防火墙拦截页] ' : '') + substring(txt, 0, 120)"
+    "slotInt": "fn(v) { let s = trim(str(v)); regexFirst(s, '^[0-9]{1,2}$', 0) != '' ? int(s) : 0 }",
+    "validCourse": "fn(r) { let d = slotInt(pick(r, ['SKXQ'])); let a = slotInt(pick(r, ['KSJC'])); let z = slotInt(pick(r, ['JSJC'])); let mask = pick(r, ['SKZC']); len(pick(r, ['KCM'])) > 0 && d >= 1 && d <= 7 && a >= 1 && a <= z && z <= 11 && regexFirst(mask, '^[01]{1,128}$', 0) != '' && contains(mask, '1') }",
+    "resultNode": "fn(b, key) { len(pick(b, ['datas'])) > 0 && len(pick(b['datas'], [key])) > 0 ? b['datas'][key] : null }",
+    "rowsOk": "fn(n) { len(pick(n, ['rows'])) > 0 && n['rows'] != str(n['rows']) && regexFirst(str(n['rows']), '^\\\\[', 0) != '' }",
+    "resultOk": "fn(b, key) { let n = resultNode(b, key); rowsOk(n) || zeroRows(n) }",
+    "resultRows": "fn(b, key) { let n = resultNode(b, key); rowsOk(n) ? n['rows'] : (zeroRows(n) ? [] : null) }",
+    "zeroRows": "fn(n) { pick(n, ['totalSize']) == '0' && n['rows'] == null }",
+    "ttRows": "fn(b) { let all = resultRows(b, 'cxxszhxqkb'); let valid = filter(all, validCourse); len(all) > 0 && len(valid) == 0 ? null : valid }"
   },
   "prepare": [
     {
@@ -50,7 +56,7 @@
       "outputs": [
         [
           "visitStatus",
-          "str(httpStatus) + ' ' + finalUrl"
+          "str(httpStatus)"
         ]
       ]
     },
@@ -70,7 +76,7 @@
       "outputs": [
         [
           "portalStatus",
-          "str(httpStatus) + ' ' + finalUrl + ' [' + substring(trim(regexReplace(stripTags(str(body)), '\\\\s+', ' ')), 0, 40) + ']'"
+          "str(httpStatus)"
         ]
       ]
     },
@@ -90,7 +96,7 @@
       "outputs": [
         [
           "settleStatus",
-          "str(httpStatus) + ' ' + finalUrl"
+          "str(httpStatus)"
         ]
       ]
     },
@@ -111,12 +117,11 @@
             "termCode"
           ]
         ],
-        "raw": true,
         "acceptHttpError": true
       },
-      "check": "httpStatus == 200 && contains(body, '\"datas\"')",
-      "message": "'教务没有返回课表数据（HTTP ' + str(httpStatus) + '，最终地址 ' + finalUrl + '）。导入的 Cookie ' + (hasTgc ? '包含' : '不包含') + '统一身份认证票据(CASTGC/TGC)。首次打开子应用：' + visitStatus + '；门户：' + portalStatus + '；再次打开：' + settleStatus + '。返回内容片段：' + respSnippet + '。请截图这条提示反馈'",
-      "error": "教务登录状态校验失败",
+      "check": "httpStatus == 200 && resultOk(body, 'cxxszhxqkb') && ttRows(body) != null",
+      "message": "'教务未返回可识别的课表数据（HTTP ' + str(httpStatus) + '；子应用/门户/再次访问状态 ' + visitStatus + '/' + portalStatus + '/' + settleStatus + '）。可能登录已失效或接口结构变化。请重新点「前往获取」完成认证并导入 Cookie；若仍失败请反馈。'",
+      "error": "教务登录或课表响应校验失败",
       "outputs": []
     }
   ],
@@ -148,16 +153,16 @@
       "term": "termCode",
       "maxSections": "11",
       "timeSlots": "niitSlots",
-      "rows": "filter(largestRows(body), fn(r) { len(trim(str(pick(r, ['KCM'])))) > 0 && int(pick(r, ['SKXQ'])) >= 1 && int(pick(r, ['SKXQ'])) <= 7 && int(pick(r, ['KSJC'])) >= 1 && int(pick(r, ['JSJC'])) >= 1 && len(maskWeeks(pick(r, ['SKZC']))) > 0 })",
+      "rows": "filter(ttRows(body), validCourse)",
       "row": {
         "name": "trim(str(pick(row, ['KCM'])))",
         "code": "trim(str(pick(row, ['KCH'])))",
         "group": "trim(str(pick(row, ['KXH'])))",
         "teacher": "let t = trim(str(pick(row, ['SKJS']))); len(t) == 0 ? '待定' : trim(split(t, '/')[0])",
         "room": "let p = trim(str(pick(row, ['JASMC']))); len(p) == 0 ? '待定' : p",
-        "sections": "[int(pick(row, ['KSJC'])), int(pick(row, ['JSJC']))]",
+        "sections": "[slotInt(pick(row, ['KSJC'])), slotInt(pick(row, ['JSJC']))]",
         "note": "trim(str(pick(row, ['ZCMC'])))",
-        "day": "int(pick(row, ['SKXQ']))",
+        "day": "slotInt(pick(row, ['SKXQ']))",
         "weeks": "maskWeeks(pick(row, ['SKZC']))"
       },
       "fallback": {
@@ -201,12 +206,11 @@
       },
       "pagination": {
         "size": 100,
-        "total": "int(body['datas']['xscjcx']['totalSize'])",
         "maxPages": 20
       },
-      "check": "body['datas'] != null && body['datas']['xscjcx'] != null",
+      "check": "resultOk(body, 'xscjcx')",
       "error": "成绩查询失败：教务没有返回成绩数据。请重新点「前往获取」，完成统一身份认证和手机验证后再导入",
-      "rows": "body['datas']['xscjcx']['rows'] == null ? [] : body['datas']['xscjcx']['rows']",
+      "rows": "resultRows(body, 'xscjcx')",
       "rowTitle": "trim(str(pick(row, ['XSKCM', 'KCM'])))",
       "columns": [
         {
@@ -266,7 +270,6 @@
             "url": "base + '/jwapp/sys/cjcx/*default/index.do'",
             "headers": {
               "Accept": "'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8'",
-              "Cookie": "trim(cookie)",
               "User-Agent": "'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36'",
               "Accept-Language": "'zh-CN,zh;q=0.9'"
             },
@@ -277,7 +280,7 @@
           "outputs": [
             [
               "visitStatus",
-              "str(httpStatus) + ' ' + finalUrl"
+              "str(httpStatus)"
             ]
           ]
         },
@@ -297,7 +300,7 @@
           "outputs": [
             [
               "portalStatus",
-              "str(httpStatus) + ' ' + finalUrl + ' [' + substring(trim(regexReplace(stripTags(str(body)), '\\\\s+', ' ')), 0, 40) + ']'"
+              "str(httpStatus)"
             ]
           ]
         },
@@ -317,7 +320,7 @@
           "outputs": [
             [
               "settleStatus",
-              "str(httpStatus) + ' ' + finalUrl + ' [' + substring(trim(regexReplace(stripTags(str(body)), '\\\\s+', ' ')), 0, 40) + ']'"
+              "str(httpStatus)"
             ]
           ]
         }
@@ -345,9 +348,9 @@
           ]
         ]
       },
-      "check": "body['datas'] != null && body['datas']['cxxsksap'] != null",
+      "check": "resultOk(body, 'cxxsksap')",
       "error": "考试安排查询失败：教务没有返回考试数据。请重新点「前往获取」，完成统一身份认证和手机验证后再导入",
-      "rows": "body['datas']['cxxsksap']['rows'] == null ? [] : body['datas']['cxxsksap']['rows']",
+      "rows": "resultRows(body, 'cxxsksap')",
       "rowTitle": "trim(str(pick(row, ['KCM'])))",
       "columns": [
         {
@@ -386,7 +389,6 @@
             "url": "base + '/jwapp/sys/studentWdksapApp/*default/index.do'",
             "headers": {
               "Accept": "'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8'",
-              "Cookie": "trim(cookie)",
               "User-Agent": "'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36'",
               "Accept-Language": "'zh-CN,zh;q=0.9'"
             },
@@ -397,7 +399,7 @@
           "outputs": [
             [
               "visitStatus",
-              "str(httpStatus) + ' ' + finalUrl"
+              "str(httpStatus)"
             ]
           ]
         },
@@ -417,7 +419,7 @@
           "outputs": [
             [
               "portalStatus",
-              "str(httpStatus) + ' ' + finalUrl + ' [' + substring(trim(regexReplace(stripTags(str(body)), '\\\\s+', ' ')), 0, 40) + ']'"
+              "str(httpStatus)"
             ]
           ]
         },
@@ -437,7 +439,7 @@
           "outputs": [
             [
               "settleStatus",
-              "str(httpStatus) + ' ' + finalUrl + ' [' + substring(trim(regexReplace(stripTags(str(body)), '\\\\s+', ' ')), 0, 40) + ']'"
+              "str(httpStatus)"
             ]
           ]
         }
