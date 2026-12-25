@@ -313,10 +313,10 @@
     },
     {
       "id": "lyu",
-      "name": "临沂大学教务（WebVPN）",
-      "description": "临沂大学正方教务 V9：学号密码自动登录，自动推断当前学年学期，支持学期课表、全学期成绩查询与学分汇总、当前学期考试安排。",
-      "version": "1.3.1",
-      "maintainer": "NexioSchedule",
+      "name": "临沂大学教务（Cookie）",
+      "description": "临沂大学教务（jwglxt 直连）：粘贴浏览器登录后的 Cookie 即可同步学期课表，支持全学期成绩查询与考试安排查询，自动推断当前学年学期。",
+      "version": "1.7.0",
+      "maintainer": "澪洛依",
       "category": "school",
       "capabilities": [
         {
