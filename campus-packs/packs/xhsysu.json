@@ -2,8 +2,8 @@
   "protocol_version": 2,
   "id": "xhsysu",
   "name": "广州新华学院教务",
-  "description": "广州新华学院正方 V9：在教务系统 https://jw.xhsysu.edu.cn/ 登录后导入教务 Cookie，自动读取学期、校历与作息，同步课表并查询成绩、考试安排。",
-  "version": "1.0.2",
+  "description": "广州新华学院正方 V9：在教务系统 https://jw.xhsysu.edu.cn/ 登录后导入教务 Cookie，自动读取学期、校历与作息，同步课表并查询成绩、考试安排与学分要求。",
+  "version": "1.1.1",
   "maintainer": "Jordon114514",
   "category": "school",
   "fields": [
@@ -39,7 +39,11 @@
     "pageSelectorsOk": "len(xnmOptions) > 0 && len(xqmOptions) > 0",
     "indexUrl": "jwBase + '/kbcx/xskbcx_cxXskbcxIndex.html?gnmkdm=N2151'",
     "queryYear": "let s = trim(str(serverXnm)); len(s) > 0 ? s : selectedYear",
-    "queryTerm": "let s = trim(str(serverXqm)); len(s) > 0 ? s : selectedTerm"
+    "queryTerm": "let s = trim(str(serverXqm)); len(s) > 0 ? s : selectedTerm",
+    "creditsAttr": "fn(tag, name) { regexFirst(tag, \"\\\\b\" + name + \"\\\\s*=\\\\s*[\\\"']([^\\\"']*)[\\\"']\", 1) }",
+    "creditsHasClass": "fn(tag, cls) { let value = trim(creditsAttr(tag, 'class')); len(value) == 0 ? false : has(filter(map(split(regexReplace(value, '\\\\s+', ' '), ' '), fn(x) { trim(x) }), fn(x) { len(x) > 0 }), cls) }",
+    "parseCreditNodes": "fn(html) {\nlet marked = regexReplace(html, '(?i)<li\\\\b', '@@XHSYSU_CREDIT_LI@@');\nlet chunks = split(marked, '@@XHSYSU_CREDIT_LI@@');\nlet parsed = flatMap(range(1, len(chunks)), fn(i) {\n  let chunk = chunks[i];\n  let gt = indexOf(chunk, '>');\n  let liTag = gt < 0 ? '' : substring(chunk, 0, gt);\n  let divTags = regexAll(chunk, '(?i)<div\\\\b[^>]*>', 0);\n  let titleTags = filter(divTags, fn(t) { creditsHasClass(t, 'title') });\n  let pTags = regexAll(chunk, '(?i)<p\\\\b[^>]*>', 0);\n  let titlePs = filter(pTags, fn(t) { creditsHasClass(t, 'title1') });\n  let titleTag = len(titleTags) > 0 ? titleTags[0] : '';\n  let pTag = len(titlePs) > 0 ? titlePs[0] : '';\n  let id = trim(creditsAttr(titleTag, 'xfyqjd_id'));\n  let parent = trim(creditsAttr(liTag, 'fxfyqjd_id'));\n  let required = trim(creditsAttr(pTag, 'yqzdxf'));\n  let done = trim(creditsAttr(pTag, 'yxxf'));\n  let parts = pTag == '' ? [] : split(chunk, pTag);\n  let after = len(parts) > 1 ? parts[1] : '';\n  let close = indexOf(after, '</p>');\n  let inner = substring(after, 0, close >= 0 ? close : len(after));\n  let beforeRaw = regexFirst(inner, '^([\\\\s\\\\S]*?)(?:&nbsp;|&#160;|&#xa0;|\\\\u00a0|要求学分)', 1);\n  let before = trim(len(beforeRaw) > 0 ? beforeRaw : inner);\n  let quoted = regexFirst(before, '[\\\"\\\\\\']([^\\\"\\\\\\']+)$', 1);\n  let title = trim(len(quoted) > 0 ? quoted : stripTags(before));\n  id == '' || required == '' || title == '' ? [] : [{'id': id, 'parent': parent, 'title': title, 'required': required, 'done': done}]\n});\nlet positive = filter(parsed, fn(n) { regexFirst(str(n['required']), '[1-9]', 0) != '' });\nflatMap(range(len(positive)), fn(i) {\n  let id = positive[i]['id'];\n  has(map(range(i), fn(j) { positive[j]['id'] }), id) ? [] : [positive[i]]\n})\n}",
+    "creditRows": "fn(html) {\nlet nodes = parseCreditNodes(html);\nflatMap(nodes, fn(n) {\n  let hasPositiveChild = len(filter(nodes, fn(c) { str(c['parent']) == str(n['id']) })) > 0;\n  hasPositiveChild ? [] : [{'title': n['title'], 'required': n['required'], 'done': n['done'], 'group': '毕业学分要求', 'match': 'category'}]\n})\n}"
   },
   "prepare": [
     {
@@ -400,6 +404,49 @@
         "total": "let t = pick(body, ['totalResult', 'totalresult']); len(trim(t)) > 0 ? int(t) : 0",
         "maxPages": 5
       }
+    },
+    {
+      "id": "credits",
+      "kind": "records",
+      "title": "学分查询",
+      "action": "查询学分要求",
+      "request": {
+        "method": "GET",
+        "url": "jwBase + '/xsxy/xsxyqk_cxXsxyqkIndex.html?echarts=1&gnmkdm=N105515&layout=default'",
+        "headers": {
+          "Cookie": "trim(cookie)",
+          "Accept": "'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8'"
+        },
+        "raw": true,
+        "acceptHttpError": true
+      },
+      "check": "let nodes = parseCreditNodes(body); let rows = creditRows(body); len(nodes) > 0 && len(rows) > 0 && len(filter(nodes, fn(n) { trim(str(n['parent'])) == '' })) > 0",
+      "message": "contains(body, '统一身份认证') || contains(body, 'lyuapServer/login') ? '教务登录已失效：请重新登录教务系统后再试' : ''",
+      "error": "学分要求加载失败：登录状态可能已失效或教务服务暂时不可用",
+      "rows": "creditRows(body)",
+      "rowTitle": "row['title']",
+      "columns": [
+        {
+          "label": "要求学分",
+          "key": "required",
+          "expr": "row['required']"
+        },
+        {
+          "label": "已获学分",
+          "key": "done",
+          "expr": "row['done']"
+        },
+        {
+          "label": "分组",
+          "key": "group",
+          "expr": "row['group']"
+        },
+        {
+          "label": "匹配维度",
+          "key": "match",
+          "expr": "row['match']"
+        }
+      ]
     }
   ]
 }
