@@ -47,8 +47,8 @@
   ],
   "defs": {
     "site": "regexReplace(trim(baseUrl), '/+$', '')",
-    "vpnOrigin": "let dm = regexFirst(site, '\\\\.webvpn\\\\.([A-Za-z0-9.-]+)', 1); len(dm) > 0 ? 'https://webvpn.' + dm : ''",
-    "vpnAccount": "let v = trim(vpnUsername); len(v) > 0 ? v : username",
+    "vpnOrigin": "let dm = regexFirst(site, '//(?:[^/]*\\\\.)?webvpn\\\\.([A-Za-z0-9.-]+)', 1); len(dm) > 0 ? 'https://webvpn.' + dm : ''",
+    "vpnAccount": "let v = str(vpnUsername); len(trim(v)) > 0 ? v : username",
     "dayPairs": "[['mon', 1], ['tu', 2], ['wes', 3], ['tur', 4], ['fri', 5], ['sat', 6], ['sun', 7]]",
     "termInfo": "let t = today();\nlet cur = filter(termList, fn(x) { str(pick(x, ['startdate'])) <= t && t <= str(pick(x, ['enddate'])) });\nlet up = filter(termList, fn(x) { str(pick(x, ['startdate'])) > t });\nlen(cur) > 0 ? cur[0] : (len(up) > 0 ? filter(up, fn(x) { len(filter(up, fn(y) { str(pick(y, ['startdate'])) < str(pick(x, ['startdate'])) })) == 0 })[0] : filter(termList, fn(x) { len(filter(termList, fn(y) { str(pick(y, ['startdate'])) > str(pick(x, ['startdate'])) })) == 0 })[0])",
     "termCode": "str(pick(termInfo, ['term']))",
@@ -61,7 +61,9 @@
     "courseRows": "let courses = largestRows(body);\nflatMap(courses, fn(r) {\n  let cname = trim(str(r['cname']));\n  len(cname) == 0 ? [] : flatMap(dayPairs, fn(dp) {\n    let cell = r[dp[0]];\n    cell == null || len(trim(str(cell))) == 0 ? [] : parseCell(cell, cname, r, dp[1])\n  })\n})",
     "regularTerms": "fn(data) { filter(largestRows(data), fn(t) { regexFirst(str(pick(t, ['termname'])), '学年第[一二三四五六七八九十]+学期', 0) != '' && len(trim(str(pick(t, ['term'])))) > 0 && len(trim(str(pick(t, ['startdate'])))) > 0 && len(trim(str(pick(t, ['enddate'])))) > 0 }) }",
     "sortTermsAsc": "fn(lst) { let n = len(lst); map(range(0, n), fn(i) { let hit = filter(lst, fn(x) { len(filter(lst, fn(y) { str(pick(y, ['startdate'])) < str(pick(x, ['startdate'])) })) == i }); len(hit) > 0 ? hit[0] : lst[0] }) }",
-    "sortTermsDesc": "fn(lst) { let n = len(lst); map(range(0, n), fn(i) { let hit = filter(lst, fn(x) { len(filter(lst, fn(y) { str(pick(y, ['startdate'])) > str(pick(x, ['startdate'])) })) == i }); len(hit) > 0 ? hit[0] : lst[0] }) }"
+    "sortTermsDesc": "fn(lst) { let n = len(lst); map(range(0, n), fn(i) { let hit = filter(lst, fn(x) { len(filter(lst, fn(y) { str(pick(y, ['startdate'])) > str(pick(x, ['startdate'])) })) == i }); len(hit) > 0 ? hit[0] : lst[0] }) }",
+    "inputTag": "fn(html, key) { regexFirst(html, \"(?i)<input\\\\b[^>]*?\\\\sname\\\\s*=\\\\s*[\\\"']\" + key + \"[\\\"'][^>]*>\", 0) }",
+    "inputValue": "fn(tag) { regexFirst(tag, \"(?i)\\\\svalue\\\\s*=\\\\s*[\\\"']([^\\\"']*)[\\\"']\", 1) }"
   },
   "captcha_models": {
     "guit": {
@@ -137,12 +139,12 @@
             "Accept": "'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8'"
           }
         },
-        "check": "len(vpnOrigin) > 0 && contains(body, 'name=\"authenticity_token\"') && contains(body, 'user[login]')",
+        "check": "len(vpnOrigin) > 0 && len(inputValue(inputTag(body, 'authenticity_token'))) > 0 && contains(body, 'user[login]')",
         "error": "WebVPN 登录页加载失败：请检查网络或教务地址",
         "outputs": [
           [
             "vpnToken",
-            "regexFirst(body, 'name=\"authenticity_token\" value=\"([^\"]+)\"', 1)"
+            "inputValue(inputTag(body, 'authenticity_token'))"
           ]
         ]
       },
@@ -238,7 +240,7 @@
     "success": "str(pick(body, ['Statu'])) == '1' || contains(finalUrl, '/Admin_Areas/')",
     "message": "str(pick(body, ['Msg']))",
     "stop": "contains(str(pick(body, ['Msg'])), '密码') || contains(str(pick(body, ['Msg'])), '锁定') || contains(str(pick(body, ['Msg'])), '停用') || contains(str(pick(body, ['Msg'])), '冻结') || (contains(str(body), 'user[login]') && contains(str(body), 'user[password]'))",
-    "sessionExpired": "httpStatus == 401 || contains(str(body), '还没有登录') || contains(str(body), '请重新登录') || contains(finalUrl, '/AdminLogin/') || contains(finalUrl, '/users/sign_in') || contains(finalUrl, '/vpn_key') || contains(str(body), 'user[login]')"
+    "sessionExpired": "httpStatus == 401 || contains(str(body), '还没有登录') || contains(str(body), '请重新登录') || contains(finalUrl, '/AdminLogin/') || contains(finalUrl, '/users/sign_in') || contains(finalUrl, '/vpn_key') || (contains(str(body), 'user[login]') && contains(str(body), 'user[password]'))"
   },
   "prepare": [
     {
