@@ -832,7 +832,7 @@
       "id": "xisu",
       "name": "西安外国语大学",
       "description": "西安外国语大学教务系统（树维 EAMS）适配：填写学工号与统一身份认证密码，自动完成 CAS 跳转登录，无需手动复制 Cookie，即可同步整学期课表（已自动剔除停课记录并扣除停课周次），并查询成绩、考试安排与学分完成情况。课表同步课程与节次，具体作息（各节次起止时间）请参照教务系统公布的时间表。",
-      "version": "1.4.1",
+      "version": "1.4.2",
       "maintainer": "dkgangge",
       "category": "school",
       "capabilities": [
@@ -1169,7 +1169,7 @@
       "id": "hfut",
       "name": "合肥工业大学教务（WebVPN）",
       "description": "合肥工业大学本科教务（WebVPN）Cookie 模式功能包：由于统一身份认证启用了图形验证码，请点击「前往获取」登录 WebVPN 并进入「教务系统（学生）」完成认证后导入会话 Cookie。支持整学期课表（含精确作息时间与多校区自动识别）、历年成绩查询与考试安排。",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "maintainer": "SleepDown",
       "category": "school",
       "capabilities": [
@@ -1229,6 +1229,33 @@
         }
       ],
       "path": "packs/whut.json"
+    },
+    {
+      "id": "cqwu",
+      "name": "重庆文理学院教务",
+      "description": "重庆文理学院本科教务（jwfw.cqwu.edu.cn，经统一身份认证 authserver.cqwu.edu.cn 自动登录）：填写学号和密码后，自动同步整学期课表（含校历开学日、总周数、标准 10 节作息时间与单课真实起止时间），并查询历年成绩、本学期考试安排与毕业学分要求。若因多次输错密码触发验证码，请先在浏览器完成一次登录后重试。",
+      "version": "1.0.0",
+      "maintainer": "SleepDown",
+      "category": "school",
+      "capabilities": [
+        {
+          "id": "timetable",
+          "title": "学期课表"
+        },
+        {
+          "id": "grades",
+          "title": "成绩查询"
+        },
+        {
+          "id": "exams",
+          "title": "考试安排"
+        },
+        {
+          "id": "credits",
+          "title": "学分要求"
+        }
+      ],
+      "path": "packs/cqwu.json"
     }
   ]
 }
