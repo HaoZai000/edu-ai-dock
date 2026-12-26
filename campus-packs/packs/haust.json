@@ -38,6 +38,8 @@
     "eamsBase": "let u = trim(baseUrl); let i = indexOf(u, '/eams'); i > 0 ? substring(u, 0, i + 5) : regexReplace(u, '/+$', '') + '/eams'",
     "casLoginUrl": "'https://cas.haust.edu.cn/cas/login?service=https%3A%2F%2Fvpn.haust.edu.cn%3A443%2Fpassport%2Fv1%2Fauth%2Fcas%3FsfDomain%3Dxkp'",
     "casPublicKeyUrl": "casOrigin + '/cas/jwt/publicKey'",
+    "casProxyOrigin": "let h = regexFirst(eamsBase, 'https?://([^/:]+)', 1); 'https://' + regexReplace(h, '^jwgl', 'cas')",
+    "casProxyPublicKeyUrl": "casProxyOrigin + '/cas/jwt/publicKey'",
     "passportReportEnvUrl": "vpnOrigin + '/controller/v1/public/reportEnv?clientType=SDPBrowserClient&platform=Mac&lang=zh-CN'",
     "passportSessionUrl": "vpnOrigin + '/passport/v1/auth/authCheck?clientType=SDPBrowserClient&platform=Mac&lang=zh-CN'",
     "publicKeyDer": "regexReplace(body, '-----BEGIN PUBLIC KEY-----|-----END PUBLIC KEY-----|\\s', '')",
@@ -209,11 +211,96 @@
           "raw": true,
           "manualRedirect": true
         },
-        "check": "contains(body, 'homeExt') || contains(body, 'logoutExt.action') || contains(finalUrl, 'homeExt')",
-        "error": "教务系统统一身份认证登录失败，请稍后重试"
+        "check": "contains(finalUrl, 'homeExt') || contains(body, 'logoutExt.action') || contains(body, 'name=\"execution\"')",
+        "error": "教务系统统一身份认证页面加载失败，请稍后重试",
+        "outputs": [
+          [
+            "casServiceEnc",
+            "regexFirst(finalUrl, '[?&]service=([^&]+)', 1)"
+          ],
+          [
+            "casProxyExecution",
+            "regexFirst(regexFirst(body, '<input[^>]*name=\"execution\"[^>]*>', 0), 'value=\"([^\"]*)\"', 1)"
+          ]
+        ]
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "casProxyPublicKeyUrl",
+          "headers": {
+            "Accept": "'*/*'"
+          },
+          "raw": true
+        },
+        "check": "contains(body, 'BEGIN PUBLIC KEY')",
+        "error": "教务统一身份认证公钥获取失败，请稍后重试",
+        "outputs": [
+          [
+            "casProxyPublicKeyDer",
+            "publicKeyDer"
+          ]
+        ]
+      },
+      {
+        "request": {
+          "method": "POST",
+          "url": "casProxyOrigin + '/cas/login?service=' + casServiceEnc",
+          "contentType": "application/x-www-form-urlencoded",
+          "headers": {
+            "Accept": "'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8'"
+          },
+          "body": [
+            [
+              "username",
+              "trim(username)"
+            ],
+            [
+              "password",
+              "'__RSA__' + rsaEncrypt(password, casProxyPublicKeyDer)"
+            ],
+            [
+              "captcha",
+              "''"
+            ],
+            [
+              "currentMenu",
+              "'1'"
+            ],
+            [
+              "failN",
+              "'-1'"
+            ],
+            [
+              "mfaState",
+              "''"
+            ],
+            [
+              "execution",
+              "casProxyExecution"
+            ],
+            [
+              "_eventId",
+              "'submit'"
+            ],
+            [
+              "geolocation",
+              "''"
+            ],
+            [
+              "fpVisitorId",
+              "''"
+            ]
+          ],
+          "raw": true,
+          "manualRedirect": true,
+          "acceptHttpError": true
+        },
+        "check": "contains(finalUrl, 'homeExt') || contains(body, 'homeExt') || contains(body, 'logoutExt.action')",
+        "error": "教务系统统一身份认证登录失败：学号或密码错误，或需要验证码验证，请稍后重试"
       }
     ],
-    "success": "contains(body, 'homeExt') || contains(body, 'logoutExt.action')",
+    "success": "contains(body, 'homeExt') || contains(body, 'logoutExt.action') || contains(finalUrl, 'homeExt')",
     "message": "(contains(body, 'id=\"msg\"') || contains(body, '用户名或密码错误') || contains(body, '密码错误')) ? '统一身份认证失败：学号或密码错误' : ''",
     "stop": "true",
     "error": "河南科技大学统一身份认证登录失败：请检查学号与密码是否正确，或稍后重试",
