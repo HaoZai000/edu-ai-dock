@@ -212,7 +212,7 @@
 | `alphabet` | 类别表，按权重类别顺序排列，不可重复 |
 | `char_count` | 验证码字符数（1–8） |
 | `margin_x` / `pad` / `top` / `bottom` | 仅 `linear_char`：切字参数：`piece = (width - margin_x) / (2 * char_count)`，单字符窗口宽 `2*piece + 2*pad`，采样行 `top .. height-bottom-1` |
-| `weights_base64` | `linear_char`：`alphabet.length × feature_count` 个权重；`feature_count = 1 + (2*piece + 2*pad) * (height - top - bottom)`。`cnn_char`：按 `layers` 顺序连续存放的各层权重与偏置（conv 为 `[out][in][kernel][kernel]` 后接 `[out]` 偏置；dense 为 `[out][in]` 后接 `[out]` 偏置）；总大小 ≤4 MB |
+| `weights_base64` | `linear_char`：`alphabet.length × feature_count` 个权重；`feature_count = 1 + (2*piece + 2*pad) * (height - top - bottom)`。`cnn_char`：按 `layers` 顺序连续存放的各层权重与偏置（conv 为 `[out][in][kernel][kernel]` 后接 `[out]` 偏置；dense 为 `[out][in]` 后接 `[out]` 偏置）；协议上限 ≤4 MB（注意部分消费端单包下载上限为 1 MB，新模型建议优先使用 `float16` 并控制总包体积） |
 | `weights_dtype` | 可选，权重精度：`float32`（默认）或 `float16`（小端半精度，体积减半）；`float16` 按 2 字节/权重存储 |
 | `input_width` / `input_height` | 仅 `cnn_char`：模型输入灰度图尺寸（8–512）；输入图尺寸不同时先做双线性缩放 |
 | `split_slots` | 仅 `cnn_char`，可选布尔值，默认 `false`。为 `true` 时按字符槽横向切成 `char_count` 个宽 `input_width` 的重叠裁剪（窗口起点 `k * (宽 - input_width) / (char_count - 1)`，高 `input_height`），共享同一套权重逐槽推理，每槽输出 `alphabet.length` 个 logits；此时模型最后一层输出维度应为 `alphabet.length` |
@@ -335,6 +335,8 @@
 | `note` | 否 | 备注，默认空串 |
 | `day` | 平铺必填 | 星期几（1–7） |
 | `weeks` | once 必填 | 周次数组（通常用 `weekRanges(...)`） |
+| `startTime` | 否 | 单课真实开始时间 `HH:mm`（可选；用于无课间实验课、午间加课等同节次多套时刻的场景，旧消费端会忽略该字段） |
+| `endTime` | 否 | 单课真实结束时间 `HH:mm`（可选；需与 `startTime` 成对出现且 `endTime > startTime`） |
 
 行表达式环境：账号字段、`prepare`/`login` 输出、请求 `body`、当前 `week`、`maxSections`、当前行 `row`、`cookies`。
 
@@ -414,6 +416,7 @@
 | exams | `examName` | 考试名称/类型，会写进日程备注 |
 | exams | `note` | 备注 |
 | credits | `required` | 要求学分 |
+| credits | `done` | 已修/实修学分（可选；用于教务直接返回培养方案总已修学分且无法按课程性质逐门匹配汇总的场景） |
 | credits | `group` | 要求分组（默认「毕业学分要求」；总览优先展示「毕业学分要求」，其次「公选课学分要求」，其他展示第一组） |
 | credits | `match` | 与成绩哪列匹配：`type` / `category` / `title`；省略时分组含「公选」按 `category`，否则按 `type` |
 
@@ -429,14 +432,14 @@
 - 函数：`fn(a, b) { 表达式 }`；支持 `let x = expr; ...; 结果` 与块 `{ 语句; 结果 }`；无 `if`，条件用三元
 - 正则转义：JSON 字符串里写 `\\d`、`\\s`
 - 内置函数：
-  - 基础：`len` `str` `int` `trim` `replace(s, from, to)` `range(n)` / `range(start, end)` `map` `filter` `flatMap` `join` `has` `max` `min` `pick(obj, keys[])`
+  - 基础：`len` `str` `int` `trim` `replace(s, from, to)` `range(n)` / `range(start, end)` `map` `filter` `flatMap` `join` `has(list, item)`（仅判数组成员，不支持对象键检查，判对象键用 `obj['k'] != null`） `max(a, b)` / `min(a, b)`（仅收两个整数参数，不支持直接传数组） `pick(obj, keys[])`
   - 字符串：`charAt` `charCodeAt` `substring(s, start[, end])` `padStart(s, width, pad)` `takeLast(s, n)` `chunk(s, n)` `split` `contains` `indexOf` `stripTags(html)`
   - 正则：`regexFirst(text, pattern[, group])` `regexAll(...)` `regexReplace(text, pattern, replacement)`（默认取第 1 个捕获组，无捕获组取整段）
   - 页面/表格：`htmlGrid(html[, selector])`（展开 HTML 表格，处理 `rowspan`/`colspan`，返回 `{ row, col, text, html }`）`htmlGrids(html)` `largestRows(body)`
   - 教务：`sections(parts, range)` `weekRanges(text)`（解析 `1-8,10周`、`1-16(周)`、`1-15单,2-16双` 等，无法识别的分段跳过、保留其余有效周次）`md5` `base36` `urlEncode(text[, charset])` `toMap` `today()`
-  - 编码/加密：`reverse(text)` `base64Encode` `base64Decode` `base64DecodeBytes` `hexEncode` `hexDecode` `hexDecodeBytes` `aesCbcEncrypt(text, key, iv)`（AES-128/192/256 CBC + PKCS7，key/iv 可为 UTF-8 文本或原始字节、iv 须 16 字节，输出 Base64）`aesCbcDecrypt(base64 或字节, key, iv)` `rsaEncrypt(text, publicKeyBase64 或字节)`（RSA PKCS#1 v1.5，输出 Base64；公钥为 Base64 DER 或原始 DER，接受 X.509 SubjectPublicKeyInfo 或裸 PKCS#1 RSAPublicKey，支持 1024–4096 位模数；用于登录页动态下发公钥加密密码，如派拉 esc-sso `doLogin`）`randomString(chars, length)`
+  - 编码/加密：`reverse(text)`（仅反转字符串，不支持反转数组；反转数组可用 `map(range(0, len(arr)), fn(i) { arr[len(arr) - 1 - i] })`） `base64Encode` `base64Decode` `base64DecodeBytes` `hexEncode` `hexDecode` `hexDecodeBytes` `aesCbcEncrypt(text, key, iv)`（AES-128/192/256 CBC + PKCS7，key/iv 可为 UTF-8 文本或原始字节、iv 须 16 字节，输出 Base64）`aesCbcDecrypt(base64 或字节, key, iv)` `rsaEncrypt(text, publicKeyBase64 或字节)`（RSA PKCS#1 v1.5，输出 Base64；公钥为 Base64 DER 或原始 DER，接受 X.509 SubjectPublicKeyInfo 或裸 PKCS#1 RSAPublicKey，支持 1024–4096 位模数；用于登录页动态下发公钥加密密码，如派拉 esc-sso `doLogin`）`randomString(chars, length)`
   - 字节原语：表达式没有独立的 byte 字面量，但 `base64DecodeBytes(text)` / `hexDecodeBytes(text)` 返回原始字节（`binary: true` 的响应本身也是字节）；`base64Encode` / `hexEncode` / `md5` / `sha1` / `sha256` 与 AES/DES/3DES/RSA 的明文、密钥、IV 参数既接受 UTF-8 字符串也接受原始字节，`*Decrypt` 密文参数可为 Base64 字符串或原始字节。动态下发的 Base64/Hex 密钥无需客户端新增专用函数，直接组合即可，如 `aesEcbEncrypt(password, base64DecodeBytes(croypto))`。
   - 哈希：`sha1(text)` `sha256(text)`（输出小写 hex；`md5` 见「教务」行）
   - AES-ECB：`aesEcbEncrypt(text, key)` `aesEcbDecrypt(base64 或字节, key)`（AES-128/192/256 ECB + PKCS7，key 可为 UTF-8 文本或原始字节 16/24/32 字节，输出 Base64）
-  - DES / 3DES：`desEcbEncrypt(text, key)` `desCbcEncrypt(text, key, iv)` `tripleDesEcbEncrypt(text, key)` `tripleDesCbcEncrypt(text, key, iv)` 及对应 `*Decrypt(base64 或字节, key[, iv])`（PKCS7；DES key 8 字节、3DES key 16/24 字节（16 字节为 K1K2K1）、CBC iv 8 字节，可为 UTF-8 文本或原始字节，输出 Base64；3DES 为 EDE 顺序）
+  - DES / 3DES：`desEcbEncrypt(text, key)` `desEcbDecrypt(base64 或字节, key)` `desCbcEncrypt(text, key, iv)` `desCbcDecrypt(base64 或字节, key, iv)` `tripleDesEcbEncrypt(text, key)` `tripleDesEcbDecrypt(base64 或字节, key)` `tripleDesCbcEncrypt(text, key, iv)` `tripleDesCbcDecrypt(base64 或字节, key, iv)`（PKCS7；DES key 8 字节、3DES key 16/24 字节（16 字节为 K1K2K1）、CBC iv 8 字节，可为 UTF-8 文本或原始字节，输出 Base64；3DES 为 EDE 顺序）
   - 验证码：`captcha(imageBytes 或 data URI/Base64 字符串, modelName)`

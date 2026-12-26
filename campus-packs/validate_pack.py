@@ -217,6 +217,26 @@ class Checker:
             if lit not in self._html_warned:
                 self._html_warned.add(lit)
                 self.warn(f"{where} contains 字面量 {lit!r} 疑似 HTML/JS 片段，建议改容空格正则（regexFirst + \\s*），真实页面空格/换行可能不一致")
+        self._check_expr_pitfalls(root, where)
+
+    def _check_expr_pitfalls(self, root, where):
+        for node in _walk_ast(root):
+            if not isinstance(node, tuple) or node[0] != "call":
+                continue
+            callee, args = node[1], node[2]
+            if not isinstance(callee, tuple) or callee[0] != "ident":
+                continue
+            fn_name = callee[1]
+            if fn_name in ("max", "min") and len(args) != 2:
+                self.err(f"{where} 调用 {fn_name}() 需要恰好 2 个整数参数（收到 {len(args)} 个）；不支持直接传数组")
+            elif fn_name == "has" and args:
+                first = args[0]
+                if isinstance(first, tuple) and first[0] == "ident" and first[1] in ("body", "row"):
+                    self.warn(f"{where} 调用 has({first[1]}, ...)：has() 仅用于数组成员判断，若检查对象键请改用 {first[1]}['key'] != null")
+            elif fn_name == "reverse" and args:
+                first = args[0]
+                if isinstance(first, tuple) and first[0] == "ident" and first[1].lower().endswith(("list", "rows", "options", "items")):
+                    self.warn(f"{where} 调用 reverse({first[1]})：reverse() 仅支持字符串反转，若反转数组请改用 map(range(0, len(a)), fn(i) {{ a[len(a) - 1 - i] }})")
 
     def _eval_row_shapes(self, expr):
         """用几种典型行字段形状真实求值；仅当所有可求值样例都不是目标类型时才判错。
@@ -479,13 +499,19 @@ class Checker:
             return
         for k in ("name", "code", "sections"):
             self.req_expr(row, k, f"{where}.row")
-        for k in ("group", "teacher", "room", "note", "day", "weeks"):
+        allowed_row_keys = {"name", "code", "group", "teacher", "room", "sections", "note", "day", "weeks", "startTime", "endTime"}
+        for k in ("group", "teacher", "room", "note", "day", "weeks", "startTime", "endTime"):
             if k in row:
                 self.req_expr(row, k, f"{where}.row", required=False)
-        # 与 CampusPackRuntime.syncTimetable 各表达式求值环境对齐
-        first_env = set(base_env) | {"body", "week"}
-        non_once_env = set(base_env) | {"body", "week", "maxSections"}
-        row_env = set(base_env) | {"body", "maxSections", "row"}
+        for k in row.keys():
+            if k not in allowed_row_keys:
+                self.warn(f"{where}.row 包含未知字段会被旧客户端忽略：{k}")
+        if ("startTime" in row) != ("endTime" in row):
+            self.warn(f"{where}.row.startTime 与 endTime 建议成对声明")
+        # 与 CampusPackRuntime.syncTimetable 各表达式求值环境对齐（含 httpStatus/finalUrl）
+        first_env = set(base_env) | RUNTIME_VARS | {"week"}
+        non_once_env = set(base_env) | RUNTIME_VARS | {"week", "maxSections"}
+        row_env = set(base_env) | RUNTIME_VARS | {"maxSections", "row"}
         if not once:
             row_env |= {"week"}
         cap_scopes = {
@@ -500,7 +526,7 @@ class Checker:
         for k, scope in cap_scopes.items():
             self.expr(cap.get(k), f"{where}.{k}", scope)
         self.check_time_slots_schema(cap.get("timeSlots"), f"{where}.timeSlots")
-        for k in ("name", "code", "group", "teacher", "room", "note", "day", "weeks", "sections"):
+        for k in ("name", "code", "group", "teacher", "room", "note", "day", "weeks", "sections", "startTime", "endTime"):
             self.expr(row.get(k), f"{where}.row.{k}", row_env)
         sections_expr = row.get("sections")
         if is_nonempty_str(sections_expr) and not self.sections_yields_list(sections_expr):
@@ -556,7 +582,7 @@ class Checker:
         if isinstance(pg, dict):
             request_env |= {"page", "pageSize"}
         self.check_request(cap.get("request"), where, request_env)
-        body_env = request_env | {"body"}
+        body_env = request_env | RUNTIME_VARS
         self.req_expr(cap, "rows", where)
         self.expr(cap.get("rows"), f"{where}.rows", body_env)
         row_title = cap.get("rowTitle") or cap.get("title")
@@ -950,6 +976,8 @@ class Checker:
                 attempts = login.get("attempts", 3)
                 if not isinstance(attempts, int) or not 1 <= attempts <= 6:
                     self.err("login.attempts 必须是 1-6 的整数")
+                elif attempts > 4:
+                    self.warn(f"login.attempts={attempts} 偏高，建议控制在 4 次以内以降低风控/锁号风险")
                 session_expired_env = (
                     set(base_env) | set(outputs_all) | DYNAMIC_VARS
                 )
