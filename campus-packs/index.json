@@ -1008,7 +1008,7 @@
       "id": "sdju",
       "name": "上海电机学院教务",
       "description": "上海电机学院教务系统（树维 EAMS）：点击「前往获取」完成统一身份认证登录并导入 Cookie，自动推断当前学年学期并同步整学期课表（含校历与作息时间），支持全部学期成绩查询与考试安排查询。",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "maintainer": "585812",
       "category": "school",
       "capabilities": [
