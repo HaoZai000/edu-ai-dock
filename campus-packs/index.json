@@ -1256,6 +1256,25 @@
         }
       ],
       "path": "packs/cqwu.json"
+    },
+    {
+      "id": "dlpu_ysxx",
+      "name": "大连工业大学艺术与信息工程学院",
+      "description": "大连工业大学艺术与信息工程学院强智教务（jsxsd）适配：学号 + 密码自动登录，按教学周历同步整学期课表与学期考试安排；课表按各大节独立显示，不合并相邻课程。",
+      "version": "1.0.0",
+      "maintainer": "biyuewuluo",
+      "category": "school",
+      "capabilities": [
+        {
+          "id": "timetable",
+          "title": "学期课表"
+        },
+        {
+          "id": "exams",
+          "title": "考试安排"
+        }
+      ],
+      "path": "packs/dlpu_ysxx.json"
     }
   ]
 }
