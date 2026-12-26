@@ -924,7 +924,7 @@
       "id": "xhsysu",
       "name": "广州新华学院教务",
       "description": "广州新华学院正方 V9：在教务系统 https://jw.xhsysu.edu.cn/ 登录后导入教务 Cookie，自动读取学期、校历与作息，同步课表并查询成绩、考试安排与学分要求。",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "maintainer": "Jordon114514",
       "category": "school",
       "capabilities": [
