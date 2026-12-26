@@ -2,7 +2,7 @@
   "protocol_version": 2,
   "id": "fafu",
   "name": "福建农林大学本科教务",
-  "version": "2.6.11",
+  "version": "2.6.12",
   "maintainer": "NexioSchedule",
   "category": "school",
   "description": "福建农林大学本科教务专属适配，支持成绩、考试安排、学分查询与 HTTP 直连课表同步（含作息时间）。",
@@ -256,7 +256,7 @@
         "raw": true,
         "charset": "gbk"
       },
-      "rows": "let parsed = flatMap(htmlGrids(body), fn(g) {\n  let cells = g['cells'];\n  let rows = g['rows'];\n  let firstText = len(cells) > 0 ? trim(cells[0]['text']) : '';\n  let isGrad = contains(firstText, '毕业学分要求');\n  let isPub = contains(firstText, '公选课学分要求');\n  (isGrad || isPub) ? flatMap(rows, fn(rc) {\n    let rowCells = filter(rc, fn(c) { len(trim(c['text'])) > 0 });\n    let name = len(rowCells) > 0 ? trim(rowCells[0]['text']) : '';\n    let requiredRaw = len(rowCells) > 1 ? trim(rowCells[1]['text']) : '';\n    let required = regexFirst(requiredRaw, '[0-9]+(?:\\\\.[0-9]+)?', 0);\n    len(name) > 0 && !contains(name, '学分要求') && len(required) > 0 ? [{\n      title: name, required: required,\n      group: isPub ? '公选课学分要求' : '毕业学分要求',\n      match: isPub ? 'category' : 'type'\n    }] : []\n  }) : []\n});\nlet gradRows = filter(parsed, fn(r) { r['group'] == '毕业学分要求' });\nlet pubCatRows = filter(parsed, fn(r) { r['group'] == '公选课学分要求' });\nlet pubTotal = filter(gradRows, fn(r) { r['title'] == '任意选修课' });\nlet totalRows = len(pubTotal) > 0 ? [{\n  title: '任意选修课', required: pubTotal[0]['required'], group: '公选课学分要求', match: 'type'\n}] : [];\nflatMap([gradRows, totalRows, pubCatRows], fn(x) { x })",
+      "rows": "let parsed = flatMap(htmlGrids(body), fn(g) {\n  let cells = g['cells'];\n  let rows = g['rows'];\n  let firstText = len(cells) > 0 ? trim(cells[0]['text']) : '';\n  let isGrad = contains(firstText, '毕业学分要求');\n  let isPub = contains(firstText, '公选课学分要求');\n  (isGrad || isPub) ? flatMap(rows, fn(rc) {\n    let rowCells = filter(rc, fn(c) { len(trim(c['text'])) > 0 });\n    let name = len(rowCells) > 0 ? trim(rowCells[0]['text']) : '';\n    let requiredRaw = len(rowCells) > 1 ? trim(rowCells[1]['text']) : '';\n    let required = regexFirst(requiredRaw, '[0-9]+(?:\\\\.[0-9]+)?', 0);\n    len(name) > 0 && !contains(name, '学分要求') && len(required) > 0 ? [{\n      title: name, required: required,\n      group: isPub ? '公选课分类要求' : '毕业学分要求',\n      match: isPub ? 'category' : 'type'\n    }] : []\n  }) : []\n});\nlet gradRows = filter(parsed, fn(r) { r['group'] == '毕业学分要求' });\nlet pubCatRows = filter(parsed, fn(r) { r['group'] == '公选课分类要求' });\nlet pubTotal = filter(gradRows, fn(r) { r['title'] == '任意选修课' });\nlet totalRows = len(pubTotal) > 0 ? [{\n  title: '任意选修课', required: pubTotal[0]['required'], group: '公选课学分要求', match: 'type'\n}] : [];\nflatMap([gradRows, totalRows, pubCatRows], fn(x) { x })",
       "rowTitle": "row['title']",
       "columns": [
         {

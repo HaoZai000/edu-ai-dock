@@ -38,7 +38,7 @@
         "title": "艺术、体育类",
         "fields": {
           "required": "2",
-          "group": "公选课学分要求",
+          "group": "公选课分类要求",
           "match": "category"
         }
       },
@@ -46,7 +46,7 @@
         "title": "“四史”教育类",
         "fields": {
           "required": "1",
-          "group": "公选课学分要求",
+          "group": "公选课分类要求",
           "match": "category"
         }
       }
