@@ -215,7 +215,7 @@
       "id": "fafu",
       "name": "福建农林大学本科教务",
       "description": "福建农林大学本科教务专属适配，支持成绩、考试安排、学分查询与 HTTP 直连课表同步（含作息时间）。",
-      "version": "2.6.10",
+      "version": "2.6.11",
       "maintainer": "NexioSchedule",
       "category": "school",
       "capabilities": [
