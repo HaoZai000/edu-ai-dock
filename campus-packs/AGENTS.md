@@ -120,13 +120,15 @@
 - [ ] 真实账号 HTTP 实测已核对响应形状与解析语义；引擎联调/验收测试已列入交接，未冒充「引擎已验证」。
 - [ ] HTML 片段 check/提取用容空格正则，无空格敏感字面量；列表字段未走 `pick`。
 - [ ] `sessionExpired` 仅在 `login` 下；Cookie 模式用 `acceptHttpError` + 真实数据节点的 `check`/`message`。
-- [ ] `rows`/解析过滤对缺字段/空串安全（先校验再 `int`）；`timeSlots` 每项含合法 `start`/`end`；fallback 候选最近优先且 `prepare` 输出未与 `defs` 同名。
+- [ ] `rows`/解析过滤对缺字段/空串安全（先校验再 `int`）；`timeSlots` 每项含合法 `start`/`end`（同节次多套时刻时可成对提供可选 `row.startTime`/`row.endTime`）；fallback 候选最近优先且 `prepare` 输出未与 `defs` 同名。
+- [ ] 已避开常见表达式误区：`has(list, item)` 未用于对象键判断，`max`/`min` 传两个整数，`reverse` 仅用于字符串。
+- [ ] `login.attempts` 控制在 4 次以内（确需更高时在汇报说明风控与 `stop` 条件）。
 - [ ] 已先查本仓库 `resources/` 与拾光仓库脚本：有则照抄解析语义，无则说明现场编写。
 - [ ] `timetable` 已声明，`term`/`maxSections` 已填；自动学期推断 + 空课表回退可用；总周数/开学日来自校历。
 - [ ] 解析已对照参考脚本的合并/周次/缺字段语义，用真实返回或真实形状样例核对。
 - [ ] 成绩跨学期 + 分页；非空数据未验证的解析已注明。
 - [ ] 涉及验证码时已按 captcha 扩展核对模型声明与降级方案。
-- [ ] `grades`/`exams`/`credits` id 与语义键按 [docs/protocol.md 4.2](docs/protocol.md#42-列语义键-columnskey) 标注。
+- [ ] `grades`/`exams`/`credits` id 与语义键按 [docs/protocol.md 4.2](docs/protocol.md#42-列语义键-columnskey) 标注（接口直接返回已修学分时标 `credits.done`）。
 - [ ] 只用已有原语；缺原语已列为待办，未自行扩展引擎。
 - [ ] 只提交本任务文件，未删除/改动其它包与文件，用户自己的未提交修改未动。
 - [ ] 最终回复无密码/Cookie 原文；临时文件与凭据残留已清理。
