@@ -2,8 +2,8 @@
   "protocol_version": 2,
   "id": "xhsysu",
   "name": "广州新华学院教务",
-  "description": "广州新华学院正方 V9：在教务系统 https://jw.xhsysu.edu.cn/ 登录后导入教务 Cookie，自动读取学期、校历与作息，同步课表并查询成绩、考试安排。",
-  "version": "1.0.2",
+  "description": "广州新华学院正方 V9：在教务系统 https://jw.xhsysu.edu.cn/ 登录后导入教务 Cookie，自动读取学期、校历与作息，同步课表并查询成绩、考试安排与学分要求。",
+  "version": "1.1.0",
   "maintainer": "Jordon114514",
   "category": "school",
   "fields": [
@@ -400,6 +400,44 @@
         "total": "let t = pick(body, ['totalResult', 'totalresult']); len(trim(t)) > 0 ? int(t) : 0",
         "maxPages": 5
       }
+    },
+    {
+      "id": "credits",
+      "kind": "records",
+      "title": "学分查询",
+      "action": "查询学分要求",
+      "request": {
+        "method": "GET",
+        "url": "jwBase + '/xsxy/xsxyqk_cxXsxyqkIndex.html?echarts=1&gnmkdm=N105515&layout=default'",
+        "headers": {
+          "Cookie": "trim(cookie)",
+          "Accept": "'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8'"
+        },
+        "raw": true,
+        "acceptHttpError": true
+      },
+      "check": "contains(body, '学生学业情况查询') && contains(body, 'yqzdxf') && contains(body, 'jdkcsx=')",
+      "message": "contains(body, '统一身份认证') || contains(body, 'lyuapServer/login') ? '教务登录已失效：请重新登录教务系统后再试' : ''",
+      "error": "学分要求加载失败：登录状态可能已失效或教务服务暂时不可用",
+      "rows": "let matches = regexAll(body, \"<li id='li[^']+' class='[^']*' fxfyqjd_id='([^']*)'[^>]*>[\\\\s\\\\S]{0,900}? xfyqjd_id='([^']+)'[^>]*?jdkcsx='([^']*)'[\\\\s\\\\S]{0,350}?<p class='title1'[^>]*yxxf='([^']+)'[^>]*yqzdxf='([^']+)'[^>]*>([\\\\s\\\\S]{0,320}?)</p>\", 0);\nlet ids = map(matches, fn(m) { regexFirst(m, \" xfyqjd_id='([^']+)'\", 1) });\nlet uniq = flatMap(range(len(matches)), fn(i) {\n  let id = ids[i];\n  has(map(range(i), fn(j) { ids[j] }), id) ? [] : [matches[i]]\n});\nlet nodes = map(uniq, fn(m) {\n  let id = regexFirst(m, \" xfyqjd_id='([^']+)'\", 1);\n  let parent = regexFirst(m, \"fxfyqjd_id='([^']*)'\", 1);\n  let done = regexFirst(m, \"yxxf='([^']+)'\", 1);\n  let required = regexFirst(m, \"yqzdxf='([^']+)'\", 1);\n  let title = regexFirst(m, '\"([^\"&<>]+)&nbsp;', 1);\n  {'id': id, 'parent': parent, 'title': title, 'required': required, 'done': done}\n});\nlet positive = filter(nodes, fn(n) { regexFirst(str(n['required']), '[1-9]', 0) != '' });\nflatMap(positive, fn(n) {\n  let hasPositiveChild = len(filter(nodes, fn(c) {\n    str(c['parent']) == str(n['id']) && regexFirst(str(c['required']), '[1-9]', 0) != ''\n  })) > 0;\n  hasPositiveChild ? [] : [{\n    'title': n['title'], 'required': n['required'], 'done': n['done'], 'group': '毕业学分要求'\n  }]\n})",
+      "rowTitle": "row['title']",
+      "columns": [
+        {
+          "label": "要求学分",
+          "key": "required",
+          "expr": "row['required']"
+        },
+        {
+          "label": "已获学分",
+          "key": "done",
+          "expr": "row['done']"
+        },
+        {
+          "label": "分组",
+          "key": "group",
+          "expr": "row['group']"
+        }
+      ]
     }
   ]
 }
