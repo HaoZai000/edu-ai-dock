@@ -16,7 +16,7 @@
 | 表单/接口 POST，密码明文或 md5/sha1/sha256 | `login` 自动登录（`md5`/`sha1`/`sha256` 输出小写 hex） |
 | AES-CBC/ECB、DES/3DES 加密（key/iv 来自动态接口或隐藏字段，或「随机前缀+密码」再加密，如正方 CAS `pwdEncryptSalt`、WebVPN enclient） | `aesCbcEncrypt`/`aesEcbEncrypt`/`desCbcEncrypt`/`tripleDesCbcEncrypt` + `base64Encode`/`hexEncode`/`randomString` 组合；动态密钥为 Base64/Hex 时先用 `base64DecodeBytes`/`hexDecodeBytes` 解成原始字节再传入 key/iv（不再需要按编码方式新增专用加密函数） |
 | RSA 加密（公钥可从登录页/接口取得，如派拉 esc-sso RSA-1024） | `rsaEncrypt(text, publicKeyBase64)`；`keyId`/`publicKeyId` 必须取自下发公钥的同一次响应；嵌套 JSON 请求体用 `bodyJson` |
-| 多跳：门户/WebVPN → SSO → CAS → 教务，每跳 302 且中间 `Set-Cookie` 必须携带 | `"manualRedirect": true` 逐跳重算 Cookie；跨段用 `login.steps` 或 `login`+`prepare`；失败页用 `acceptHttpError: true` 读取；成功判定用登录后页面特征 |
+| 多跳：门户/WebVPN → SSO → CAS → 教务，每跳 302 且中间 `Set-Cookie` 必须携带 | 运行时按签发来源与路径逐跳匹配 Cookie，不能假设兄弟域共享。仅需将 307/308 也转为 GET 时设置 `"manualRedirect": true`；跨段用 `login.steps` 或 `login`+`prepare`；失败页用 `acceptHttpError: true` 读取；成功判定用登录后页面特征 |
 | 图形验证码 | 见 [captcha.md](captcha.md)：能建模则 `captcha_models` + `captcha()`，否则 Cookie 模式 |
 | 登录后接口需要 token / 当前学期 / 隐藏字段 | 在 `prepare` 或 `login.steps` 先请求并 `outputs` |
 | 无验证码但账号无密码/仅 Cookie 的页面 | Cookie 模式或直接会话请求 |
