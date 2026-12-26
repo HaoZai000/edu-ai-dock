@@ -1191,8 +1191,8 @@
     {
       "id": "guit",
       "name": "桂林信息科技学院",
-      "description": "桂林信息科技学院学分制教学管理系统：学号密码自动登录（内置 CNN 识别图形验证码），自动推断当前学期并同步学期课表，查询历年成绩。",
-      "version": "1.0.0",
+      "description": "桂林信息科技学院学分制教学管理系统：经 WebVPN 自动登录（学号、WebVPN 密码与内置 CNN 识别 5 位图形验证码），自动推断当前学期并同步学期课表，查询历年成绩；手机/公网与校园网均可用。",
+      "version": "1.1.0",
       "maintainer": "CMCCWcnmb",
       "category": "school",
       "capabilities": [
