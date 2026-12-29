@@ -708,3 +708,7 @@ schools:
   - id: "YTKJ"
     name: "烟台科技学院"
     initial: "Y"
+
+  - id: "GDSSPT"
+    name: "广东松山职业技术学院"
+    initial: "G"
