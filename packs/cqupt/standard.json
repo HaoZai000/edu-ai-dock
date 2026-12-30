@@ -1,0 +1,84 @@
+{
+  "protocol_version": 2,
+  "id": "cqupt",
+  "name": "重庆邮电大学教务",
+  "description": "重庆邮电大学教务在线（jwzx.cqupt.edu.cn）：在应用内打开教务在线，用统一认证码登录后导入会话 Cookie，即可同步整学期课表（支持单双周与 4 节连上，写入 12 节作息并推算开学日）。",
+  "version": "1.0.0",
+  "maintainer": "社区贡献者",
+  "category": "school",
+  "fields": [
+    {
+      "key": "cookie",
+      "label": "教务在线 Cookie（登录后导入）",
+      "kind": "secret",
+      "required": true,
+      "group": "账号配置"
+    },
+    {
+      "key": "baseUrl",
+      "label": "教务地址（教务在线课表页）",
+      "kind": "url",
+      "required": true,
+      "default": "https://jwzx.cqupt.edu.cn/student/kebiao.php",
+      "group": "教务设置"
+    }
+  ],
+  "defs": {
+    "entryUrl": "let u = trim(baseUrl); regexFirst(u, '\\.php$', 0) != '' ? u : regexReplace(u, '/+$', '') + '/student/kebiao.php'",
+    "bitWeeks": "fn(mask) { let s = trim(str(mask)); len(s) > 0 ? filter(range(1, len(s) + 1), fn(w) { charAt(s, w - 1) == '1' }) : [] }",
+    "parseBlocks": "fn(html) { let marked = regexReplace(html, '(?i)(<div[^>]*class\\s*=\\s*[\"\\']kbTd[\"\\'])', '@@KB@@$1'); let parts = split(marked, '@@KB@@'); map(range(1, len(parts)), fn(i) { let p = parts[i]; let cut = split(p, '</div>'); len(cut) > 0 ? cut[0] : p }) }",
+    "sectionRange": "fn(label, blk) { let nums = regexAll(label, '\\d+', 0); let s = len(nums) > 0 ? int(nums[0]) : 0; let e = len(nums) > 0 ? int(nums[len(nums) - 1]) : 0; let cs = regexFirst(blk, '(\\d+)\\s*节连上', 1); let c = len(cs) > 0 ? int(cs) : 0; s >= 1 && e >= s ? (c > 0 ? [s, s + c - 1] : [s, e]) : [] }"
+  },
+  "prepare": [
+    {
+      "request": {
+        "method": "GET",
+        "url": "entryUrl",
+        "headers": {
+          "Cookie": "trim(cookie)"
+        },
+        "raw": true,
+        "acceptHttpError": true
+      },
+      "check": "httpStatus == 200 && regexFirst(body, 'id\\s*=\\s*[\"\\']stuPanel[\"\\']', 0) != '' && contains(body, '学生课表')",
+      "error": "教务登录状态已失效：请在教务在线重新登录后导入新的 Cookie"
+    }
+  ],
+  "capabilities": [
+    {
+      "id": "timetable",
+      "kind": "timetable",
+      "title": "学期课表",
+      "action": "同步课表",
+      "request": {
+        "method": "GET",
+        "url": "entryUrl",
+        "headers": {
+          "Cookie": "trim(cookie)"
+        },
+        "raw": true
+      },
+      "once": true,
+      "probe": false,
+      "check": "httpStatus == 200 && regexFirst(body, 'id\\s*=\\s*[\"\\']stuPanel[\"\\']', 0) != '' && contains(body, '学生课表')",
+      "error": "课表获取失败：请在教务在线重新登录后导入新的 Cookie",
+      "totalWeeks": "let zcs = regexAll(body, 'zc\\s*=\\s*[\"\\']([01]+)[\"\\']', 1); let m = len(filter(range(1, 31), fn(k) { len(filter(zcs, fn(z) { len(z) >= k })) > 0 })); let opts = htmlOptionValues(body, 'zcGuolv'); m > 0 ? m : (len(opts) > 1 ? len(opts) - 1 : 20)",
+      "term": "let m = regexFirst(body, '(\\d{4}-\\d{4})学年\\s*(\\d+)\\s*学期', 0); len(m) > 0 ? regexReplace(m, '\\s+', '') : academicTerm(today())['id']",
+      "startDate": "let ws = regexFirst(body, '今天是第\\s*(\\d+)\\s*周', 1); let ds = regexFirst(body, '星期\\s*([1-7])', 1); let w = len(ws) > 0 ? int(ws) : 0; let d = len(ds) > 0 ? int(ds) : 0; w > 0 && d > 0 ? addDays(today(), (1 - w) * 7 + 1 - d) : ''",
+      "maxSections": "12",
+      "timeSlots": "['08:00-08:45', '08:55-09:40', '10:15-11:00', '11:10-11:55', '14:00-14:45', '14:55-15:40', '16:15-17:00', '17:10-17:55', '19:00-19:45', '19:55-20:40', '20:50-21:35', '21:45-22:30']",
+      "rows": "let seg = regexFirst(body, 'id\\s*=\\s*[\"\\']stuPanel[\"\\'][\\s\\S]*?</table>', 0);\nlet cells = htmlGrid(seg, '');\nflatMap(cells, fn(cell) {\n  let col = int(cell['col']);\n  let r = int(cell['row']);\n  let html = str(cell['html']);\n  let sameRow = filter(cells, fn(x) { int(x['row']) == r && int(x['col']) == 0 });\n  let label = len(sameRow) > 0 ? str(sameRow[0]['text']) : '';\n  let blocks = parseBlocks(html);\n  (col >= 1 && col <= 7 && len(blocks) > 0) ? flatMap(blocks, fn(blk) {\n    let sr = sectionRange(label, blk);\n    let zc = regexFirst(blk, 'zc\\s*=\\s*[\"\\']([01]+)[\"\\']', 1);\n    let weeks = bitWeeks(zc);\n    let grp = trim(regexFirst(blk, '>\\s*([A-Za-z0-9]+)\\s*<br', 1));\n    let code = trim(regexFirst(blk, '<br>\\s*([A-Za-z0-9]+)[-—]', 1));\n    let name = trim(regexFirst(blk, '<br>\\s*[A-Za-z0-9]+[-—]([^<]+?)\\s*<br', 1));\n    let room = trim(regexFirst(blk, '地点[:：]\\s*([^<\\n]*)', 1));\n    let tRaw = trim(stripTags(regexFirst(blk, 'color\\s*:\\s*#0000FF[^>]*>([^<]*)<', 1)));\n    let tName = trim(regexFirst(tRaw, '^(.*?)\\s*(必修|选修|限选|任选|重修|学位课|专业课|公共课|基础课|跨专业)', 1));\n    let teacher = len(tName) > 0 ? tName : tRaw;\n    (len(sr) == 2 && len(weeks) > 0 && len(name) > 0) ? [{'name': name, 'code': code, 'group': grp, 'teacher': teacher, 'room': room, 'sections': sr, 'note': '', 'day': col, 'weeks': weeks}] : []\n  }) : []\n})",
+      "row": {
+        "name": "trim(str(row['name']))",
+        "code": "str(row['code'])",
+        "group": "str(row['group'])",
+        "teacher": "str(row['teacher'])",
+        "room": "str(row['room'])",
+        "sections": "row['sections']",
+        "note": "str(row['note'])",
+        "day": "int(row['day'])",
+        "weeks": "row['weeks']"
+      }
+    }
+  ]
+}
