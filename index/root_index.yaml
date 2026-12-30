@@ -17,6 +17,10 @@ schools:
     name: "安徽文达信息工程学院"
     initial: "A"
 
+  - id: "AHMU"
+    name: "安徽医科大学"
+    initial: "A"
+
   - id: "BUCEA"
     name: "北京建筑大学"
     initial: "B"

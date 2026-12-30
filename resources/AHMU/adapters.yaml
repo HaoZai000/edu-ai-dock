@@ -1,0 +1,10 @@
+# 安徽医科大学（jwgl.ahmu.edu.cn，EAMS 教务；校外需先登录 WebVPN webvpn.ahmu.edu.cn）
+
+adapters:
+  - adapter_id: "AHMU_01"
+    adapter_name: "安徽医科大学AHMU"
+    category: "BACHELOR_AND_ASSOCIATE"
+    asset_js_path: "ahmu.js"
+    import_url: "https://jwgl.ahmu.edu.cn/eams/login.action"
+    maintainer: "Nexio课程表"
+    description: "教务系统（EAMS）课表适配。经统一身份认证登录后直接点导入即可，不需要手动进入课表页；脚本会自动读取学年学期、整学期课表、总周数与开学日期。仅校园网可访问，校外需先登录学校 WebVPN（webvpn.ahmu.edu.cn）再进入教务系统。导入前会二次确认。"
