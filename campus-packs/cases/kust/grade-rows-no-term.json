@@ -1,0 +1,11 @@
+{
+  "format": 1,
+  "id": "grade-rows-no-term",
+  "capability": "grades",
+  "stage": "check",
+  "input": {
+    "body": "<html><div><table class=\"student-grade-table table\"><thead><tr><th>课程名称</th><th>课程代码</th><th>课程类别一</th><th>课程类别二</th><th>教学班代码</th><th>成绩</th><th>学分</th><th>绩点</th><th>学分绩点</th><th>修读性质</th><th>备注</th></tr></thead><tbody><tr><td>虚构课程甲</td><td>X001</td><td>必修课</td><td>示例类</td><td>G001</td><td>优</td><td>2.5</td><td>4</td><td>10</td><td>初修</td><td></td></tr></tbody></table></div><div><table class=\"student-grade-table table\"><thead><tr><th>课程名称</th><th>课程代码</th><th>课程类别一</th><th>课程类别二</th><th>教学班代码</th><th>成绩</th><th>学分</th><th>绩点</th><th>学分绩点</th><th>修读性质</th><th>备注</th></tr></thead><tbody><tr><td>虚构课程乙</td><td>X002</td><td>选修课</td><td>示例二</td><td>G002</td><td>60</td><td>1</td><td>1</td><td>1</td><td>重修</td><td>合成备注</td></tr></tbody></table></div></html>",
+    "httpStatus": 200
+  },
+  "expect": false
+}
