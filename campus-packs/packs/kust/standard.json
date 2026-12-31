@@ -2,8 +2,8 @@
   "protocol_version": 2,
   "id": "kust",
   "name": "昆明理工大学（呈贡本科）",
-  "description": "昆明理工大学呈贡本科教务校园功能包：在校方网页登录后、本机导入会话 Cookie，支持已发布课表、历年成绩、考试安排及第一/第二课堂学分要求。仅本人只读查询；真实客户端联调待完成。",
-  "version": "1.0.0",
+  "description": "昆明理工大学呈贡本科教务校园功能包：校方网页登录后在本机导入会话 Cookie，支持已发布课表、成绩、考试安排及培养方案学分要求。仅本人只读查询；非标准节次课程不导入，请以官方课表为准。",
+  "version": "1.0.1",
   "maintainer": "社区贡献者",
   "category": "school",
   "fields": [
@@ -16,7 +16,7 @@
     },
     {
       "key": "baseUrl",
-      "label": "昆工教务登录入口（固定官方地址）",
+      "label": "官方教务登录入口（固定，仅供本机登录；不支持自定义或 WebVPN）",
       "kind": "url",
       "required": true,
       "default": "https://jwctsp.kust.edu.cn/integration/login",
@@ -28,7 +28,7 @@
     "timetableHtml": "fn(html) { regexFirst(html, '<select\\\\b[^>]*(?:id\\\\s*=\\\\s*[\"\\'](?:semesters|allSemesters)[\"\\']|name\\\\s*=\\\\s*[\"\\']semesterId[\"\\'])[^>]*>[\\\\s\\\\S]*?</select>', 0) }",
     "personIdFrom": "fn(html) { regexFirst(html, '\\\\bdata\\\\s*\\\\[\\\\s*[\"\\']stdPersonId[\"\\']\\\\s*\\\\]\\\\s*=\\\\s*([1-9]\\\\d*)\\\\s*;', 1) }",
     "semIdFrom": "fn(html) { let s = timetableHtml(html); let tag = regexFirst(s, '<option\\\\b[^>]*\\\\bselected\\\\b[^>]*>', 0); regexFirst(tag, '\\\\bvalue\\\\s*=\\\\s*[\"\\']([1-9]\\\\d*)[\"\\']', 1) }",
-    "dataOf": "fn(b) { b['data'] != null ? b['data'] : b }",
+    "dataOf": "fn(b) { !isObject(b) ? null : (b['data'] == null ? b : (isObject(b['data']) ? b['data'] : null)) }",
     "num": "fn(v) { let s = trim(str(v)); regexFirst(s, '^[0-9]+$', 0) != '' ? int(s) : 0 }",
     "labelOf": "fn(id, list) { let m = filter(list, fn(l) { str(l['id']) == str(id) }); len(m) == 1 ? trim(str(pick(m[0], ['courseName', 'name']))) : '' }",
     "findSection": "fn(units, attr, t) { let c = clockTime(t); let m = filter(units, fn(u) { c != '' && clockTime(u[attr]) == c }); len(m) == 1 ? num(m[0]['indexNo']) : 0 }",
@@ -45,7 +45,16 @@
     "creditBlocks": "fn(html) { regexAll(html, '<span\\\\b[^>]*class\\\\s*=\\\\s*[\"\\'][^\"\\']*\\\\bmodule-name\\\\b[^\"\\']*[\"\\'][^>]*>\\\\s*(第一课堂|第二课堂)\\\\s*</span>\\\\s*<span\\\\b[^>]*class\\\\s*=\\\\s*[\"\\'][^\"\\']*\\\\btitle-item\\\\b[^\"\\']*[\"\\'][^>]*>[\\\\s\\\\S]*?</span>\\\\s*要求[\\\\s\\\\S]*?已完成[\\\\s\\\\S]*?</span>', 0) }",
     "creditName": "fn(blk) { regexFirst(stripTags(blk), '(第一课堂|第二课堂)', 1) }",
     "creditRequired": "fn(blk) { regexFirst(stripTags(blk), '要求[ \\t\\r\\n]*([0-9]+(?:\\.[0-9]+)?)', 1) }",
-    "creditDone": "fn(blk) { regexFirst(stripTags(blk), '已完成[ \\t\\r\\n]*([0-9]+(?:\\.[0-9]+)?)', 1) }"
+    "creditDone": "fn(blk) { regexFirst(stripTags(blk), '已完成[ \\t\\r\\n]*([0-9]+(?:\\.[0-9]+)?)', 1) }",
+    "isObject": "fn(x) { x != null && x != str(x) && substring(str(x), 0, 1) == '{' }",
+    "isArray": "fn(x) { x != null && x != str(x) && substring(str(x), 0, 1) == '[' }",
+    "resultOf": "fn(b) { let d = dataOf(b); d != null && isObject(d['result']) ? d['result'] : null }",
+    "publishedRows": "fn(d, ids) { filter(d['scheduleList'], fn(r) { isObject(r) && published(r['lessonId'], ids) }) }",
+    "validRows": "fn(d, ids, units) { filter(publishedRows(d, ids), fn(r) { validRow(r, d['lessonList'], units) }) }",
+    "gradeTables": "fn(html) { regexAll(html, '<table\\\\b[^>]*class\\\\s*=\\\\s*[\"\\'][^\"\\']*\\\\bstudent-grade-table\\\\b[^\"\\']*[\"\\'][^>]*>[\\\\s\\\\S]*?</table>', 0) }",
+    "gradeHeader": "fn(table) { contains(table, '课程名称') && contains(table, '成绩') && contains(table, '学分') && contains(table, '绩点') }",
+    "dataRows": "fn(table) { filter(cellRows(table), fn(r) { len(r) > 0 }) }",
+    "creditNameTags": "fn(html) { regexAll(html, '<span\\\\b[^>]*class\\\\s*=\\\\s*[\"\\'][^\"\\']*\\\\bmodule-name\\\\b[^\"\\']*[\"\\'][^>]*>\\\\s*(第一课堂|第二课堂)\\\\s*</span>', 0) }"
   },
   "prepare": [
     {
@@ -59,8 +68,8 @@
         "acceptHttpError": true,
         "raw": true
       },
-      "check": "httpStatus == 200 && timetableHtml(body) != '' && personIdFrom(body) != '' && semIdFrom(body) != '' && termLabelFrom(body) != ''",
-      "error": "无法读取学期或个人课表身份。请在昆工教务完成网页登录并导入 Cookie；不支持的页面结构需联系维护者。",
+      "check": "httpStatus == 200 && (baseUrl == 'https://jwctsp.kust.edu.cn/integration/login' || baseUrl == 'https://jwctsp.kust.edu.cn/integration/' || baseUrl == 'https://jwctsp.kust.edu.cn/integration') && timetableHtml(body) != '' && personIdFrom(body) != '' && semIdFrom(body) != '' && termLabelFrom(body) != ''",
+      "error": "仅支持昆工官方教务登录入口。无法读取学期或本人课表身份，请核对固定地址并在官方网页重新登录；不会尝试其他地址。",
       "outputs": [
         [
           "personId",
@@ -87,7 +96,7 @@
         },
         "acceptHttpError": true
       },
-      "check": "httpStatus == 200 && dataOf(body)['lessonIds'] != null && (len(dataOf(body)['lessonIds']) == 0 || dataOf(body)['lessonId2Flag'] != null) && dataOf(body)['timeTableLayoutId'] != null",
+      "check": "let d = dataOf(body); httpStatus == 200 && d != null && isArray(d['lessonIds']) && (len(d['lessonIds']) == 0 || isObject(d['lessonId2Flag'])) && d['timeTableLayoutId'] != null",
       "error": "课表发布状态或作息索引缺失，请重新登录。",
       "outputs": [
         [
@@ -113,12 +122,12 @@
         "contentType": "application/json;charset=UTF-8",
         "bodyJson": "{'timeTableLayoutId': layoutId}"
       },
-      "check": "let u = dataOf(body)['result']['courseUnitList']; httpStatus == 200 && u != null && len(u) > 0 && len(u) <= 30 && len(filter(u, fn(s) { num(s['indexNo']) < 1 || num(s['indexNo']) > len(u) || clockTime(s['startTime']) == '' || clockTime(s['endTime']) == '' || clockTime(s['startTime']) >= clockTime(s['endTime']) })) == 0 && len(filter(range(1, len(u) + 1), fn(i) { len(filter(u, fn(s) { num(s['indexNo']) == i })) != 1 })) == 0",
+      "check": "let u = resultOf(body)['courseUnitList']; httpStatus == 200 && isArray(u) && len(u) > 0 && len(u) <= 30 && len(filter(u, fn(s) { !isObject(s) })) == 0 && len(filter(u, fn(s) { num(s['indexNo']) < 1 || num(s['indexNo']) > len(u) || clockTime(s['startTime']) == '' || clockTime(s['endTime']) == '' || clockTime(s['startTime']) >= clockTime(s['endTime']) })) == 0 && len(filter(range(1, len(u) + 1), fn(i) { len(filter(u, fn(s) { num(s['indexNo']) == i })) != 1 })) == 0",
       "error": "教务作息数据无法读取，不会猜测节次。",
       "outputs": [
         [
           "unitList",
-          "dataOf(body)['result']['courseUnitList']"
+          "resultOf(body)['courseUnitList']"
         ]
       ]
     },
@@ -168,17 +177,17 @@
       "once": true,
       "probe": false,
       "mergeAdjacent": false,
-      "check": "let d = dataOf(body)['result']; httpStatus == 200 && d != null && d['lessonList'] != null && d['scheduleList'] != null && len(filter(d['scheduleList'], fn(r) { published(r['lessonId'], lessonIds) && !validRow(r, d['lessonList'], unitList) })) == 0 && (len(lessonIds) == 0 || len(filter(d['scheduleList'], fn(r) { published(r['lessonId'], lessonIds) })) > 0)",
-      "error": "排课数据不完整或课程与作息不匹配，已停止同步，避免覆盖原课表。",
+      "check": "let d = resultOf(body); httpStatus == 200 && d != null && isArray(d['lessonList']) && isArray(d['scheduleList']) && len(filter(d['lessonList'], fn(r) { !isObject(r) })) == 0 && len(filter(d['scheduleList'], fn(r) { !isObject(r) || r['lessonId'] == null })) == 0 && (len(publishedRows(d, lessonIds)) == 0 || len(validRows(d, lessonIds, unitList)) > 0)",
+      "error": "登录可能失效，或排课数据缺失/没有可映射的已发布排课。已停止同步，避免错误覆盖原课表。",
       "term": "selectedTermLabel",
       "startDate": "start",
       "maxSections": "len(unitList)",
       "timeSlots": "map(unitList, fn(u) { {'number': num(u['indexNo']), 'start': clockTime(u['startTime']), 'end': clockTime(u['endTime'])} })",
-      "rows": "let d = dataOf(body)['result']; filter(d['scheduleList'], fn(r) { published(r['lessonId'], lessonIds) && validRow(r, d['lessonList'], unitList) })",
+      "rows": "let d = resultOf(body); validRows(d, lessonIds, unitList)",
       "row": {
-        "name": "labelOf(row['lessonId'], dataOf(body)['result']['lessonList'])",
+        "name": "labelOf(row['lessonId'], resultOf(body)['lessonList'])",
         "code": "str(row['lessonId'])",
-        "teacher": "teacherOf(row, dataOf(body)['result']['lessonList'])",
+        "teacher": "teacherOf(row, resultOf(body)['lessonList'])",
         "room": "roomOf(row)",
         "sections": "[findSection(unitList, 'startTime', row['startTime']), findSection(unitList, 'endTime', row['endTime'])]",
         "day": "num(row['weekday'])",
@@ -223,8 +232,8 @@
         "raw": true,
         "acceptHttpError": true
       },
-      "check": "httpStatus == 200 && len(gradeBlocks(body)) > 0 && contains(body, '课程名称') && contains(body, '学分') && contains(body, '绩点') && len(filter(gradeBlocks(body), fn(blk) { len(filter(cellRows(blk), fn(r) { len(r) > 0 && len(r) != 11 })) > 0 })) == 0",
-      "error": "成绩表未确认或字段结构变化，请不要以空表覆盖本机记录。",
+      "check": "let tables = gradeTables(body); let blocks = gradeBlocks(body); httpStatus == 200 && len(tables) > 0 && len(filter(tables, fn(t) { !gradeHeader(t) || len(filter(dataRows(t), fn(r) { len(r) != 11 })) > 0 })) == 0 && len(filter(tables, fn(t) { len(dataRows(t)) > 0 })) == len(filter(blocks, fn(b) { len(dataRows(b)) > 0 }))",
+      "error": "无法识别成绩页面或学期结构，可能登录失效，请核对官方页面。",
       "rows": "flatMap(gradeBlocks(body), fn(blk) { let term = gradeTerm(blk); map(filter(cellRows(blk), fn(r) { len(r) == 11 && trim(r[0]) != '' }), fn(r) { { 'term': term, 'r': r } }) })",
       "rowTitle": "row['r'][0]",
       "columns": [
@@ -369,8 +378,8 @@
         "raw": true,
         "acceptHttpError": true
       },
-      "check": "httpStatus == 200 && contains(body, '培养方案完成情况') && len(creditBlocks(body)) == 2 && len(filter(creditBlocks(body), fn(x) { creditName(x) == '第一课堂' })) == 1 && len(filter(creditBlocks(body), fn(x) { creditName(x) == '第二课堂' })) == 1 && len(filter(creditBlocks(body), fn(x) { creditRequired(x) == '' || creditDone(x) == '' })) == 0",
-      "error": "未能确认培养方案的两类毕业学分，请以官方页面为准。",
+      "check": "let blocks = creditBlocks(body); httpStatus == 200 && contains(body, '培养方案完成情况') && len(blocks) >= 1 && len(blocks) <= 2 && len(blocks) == len(creditNameTags(body)) && len(filter(blocks, fn(x) { creditName(x) == '第一课堂' })) <= 1 && len(filter(blocks, fn(x) { creditName(x) == '第二课堂' })) <= 1 && len(filter(blocks, fn(x) { creditRequired(x) == '' || creditDone(x) == '' })) == 0",
+      "error": "无法识别培养方案学分页面、模块重复或学分数据缺失，请核对官方页面。",
       "rows": "map(creditBlocks(body), fn(x) { {'name': creditName(x), 'required': creditRequired(x), 'done': creditDone(x)} })",
       "rowTitle": "row['name']",
       "columns": [
