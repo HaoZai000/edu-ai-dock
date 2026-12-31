@@ -1,0 +1,11 @@
+{
+  "format": 1,
+  "id": "grade-rejected",
+  "capability": "grades",
+  "stage": "check",
+  "input": {
+    "body": "<title>登入页面</title>",
+    "httpStatus": 200
+  },
+  "expect": false
+}

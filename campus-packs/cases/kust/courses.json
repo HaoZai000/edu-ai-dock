@@ -1,0 +1,118 @@
+{
+  "format": 1,
+  "id": "courses",
+  "capability": "timetable",
+  "stage": "rows",
+  "input": {
+    "body": {
+      "data": {
+        "result": {
+          "lessonList": [
+            {
+              "id": 11,
+              "courseName": "合成物理课",
+              "teacherAssignmentList": [
+                {
+                  "name": "教师甲"
+                }
+              ]
+            },
+            {
+              "id": 12,
+              "courseName": "合成实验课"
+            },
+            {
+              "id": 13,
+              "courseName": "未发布"
+            }
+          ],
+          "scheduleList": [
+            {
+              "lessonId": 11,
+              "weekday": 2,
+              "weekIndex": 3,
+              "startTime": 800,
+              "endTime": 935,
+              "room": {
+                "nameZh": "教室 A"
+              }
+            },
+            {
+              "lessonId": 12,
+              "weekday": 4,
+              "weekIndex": 4,
+              "startTime": 950,
+              "endTime": 1035,
+              "personName": "教师乙",
+              "customPlace": "实验室 B"
+            },
+            {
+              "lessonId": 13,
+              "weekday": 1,
+              "weekIndex": 1,
+              "startTime": 800,
+              "endTime": 845
+            }
+          ]
+        }
+      }
+    },
+    "httpStatus": 200
+  },
+  "context": {
+    "lessonIds": [
+      11,
+      12
+    ],
+    "unitList": [
+      {
+        "indexNo": 1,
+        "startTime": 800,
+        "endTime": 845
+      },
+      {
+        "indexNo": 2,
+        "startTime": 850,
+        "endTime": 935
+      },
+      {
+        "indexNo": 3,
+        "startTime": 950,
+        "endTime": 1035
+      }
+    ]
+  },
+  "expect": {
+    "count": 2,
+    "items": [
+      {
+        "name": "合成物理课",
+        "code": "11",
+        "teacher": "教师甲",
+        "room": "教室 A",
+        "sections": [
+          1,
+          2
+        ],
+        "day": 2,
+        "weeks": [
+          3
+        ]
+      },
+      {
+        "name": "合成实验课",
+        "code": "12",
+        "teacher": "教师乙",
+        "room": "实验室 B",
+        "sections": [
+          3,
+          3
+        ],
+        "day": 4,
+        "weeks": [
+          4
+        ]
+      }
+    ]
+  }
+}

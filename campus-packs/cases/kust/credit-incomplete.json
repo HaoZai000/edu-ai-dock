@@ -1,0 +1,11 @@
+{
+  "format": 1,
+  "id": "credit-incomplete",
+  "capability": "credits",
+  "stage": "check",
+  "input": {
+    "body": "培养方案完成情况<div class=\"m-title\"><span class=\"module-name\">第一课堂</span><span class=\"title-item\"><span>学分：</span>要求&nbsp;95&nbsp;|&nbsp;已完成&nbsp;30</span><span>未完成</span></div>",
+    "httpStatus": 200
+  },
+  "expect": false
+}
