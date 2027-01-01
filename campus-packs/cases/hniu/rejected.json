@@ -1,0 +1,14 @@
+{
+  "format": 1,
+  "id": "rejected",
+  "capability": "timetable",
+  "stage": "check",
+  "input": {
+    "body": "<html><form>登录</form></html>",
+    "httpStatus": 200
+  },
+  "context": {
+    "confirmedTerm": "2026-2027-1"
+  },
+  "expect": false
+}

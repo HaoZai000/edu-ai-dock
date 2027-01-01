@@ -1,0 +1,106 @@
+{
+  "protocol_version": 2,
+  "id": "hniu",
+  "name": "湖南信息职业技术学院",
+  "description": "办事大厅手动认证后进入教务系统，同步学期课表（需支持 webLogin 的客户端）。",
+  "version": "1.0.2",
+  "maintainer": "LiYH2008",
+  "category": "school",
+  "webLogin": {
+    "entry": "https://ehall.hniu.cn/",
+    "guide": "登录网上办事服务大厅，打开教务系统，确认进入教务后点击验证。若提示账户异常请停止并联系学校管理员。"
+  },
+  "fields": [
+    {
+      "key": "cookie",
+      "label": "教务会话",
+      "kind": "secret",
+      "required": true,
+      "default": "",
+      "group": "账号配置"
+    },
+    {
+      "key": "baseUrl",
+      "label": "教务地址",
+      "kind": "url",
+      "required": true,
+      "default": "https://jw.hniu.cn/jsxsd/",
+      "group": "教务设置"
+    }
+  ],
+  "defs": {
+    "base": "regexReplace(trim(baseUrl), '/+$', '')",
+    "requestedTerm": "academicTerm(today())['id']",
+    "tableCells": "fn(h) { let grids = filter(htmlGrids(h), fn(g) { g['id'] == 'timetable' }); len(grids) == 1 ? grids[0]['cells'] : [] }",
+    "dayCols": "fn(h) { let cells = tableCells(h); let heads = filter(cells, fn(c) { c['row'] == 0 && regexFirst(trim(c['text']), '^(?:星期|周)([一二三四五六日天])$', 1) != '' }); map(heads, fn(c) { {col:c['col'], day:indexOf('一二三四五六日', replace(regexFirst(trim(c['text']), '^(?:星期|周)([一二三四五六日天])$', 1), '天', '日')) + 1} }) }",
+    "termEcho": "fn(h) { let sel = regexFirst(h, \"(?is)<select\\\\b(?=[^>]*\\\\b(?:id|name)\\\\s*=\\\\s*(?:\\\"xnxq01id\\\"|'xnxq01id'|xnxq01id(?=\\\\s|>)))[^>]*>[\\\\s\\\\S]*?</select>\", 0); let opts = regexAll(sel, '(?is)<option\\\\b(?=[^>]*\\\\sselected(?:\\\\s|=|>))[^>]*>', 0); len(opts) == 1 ? regexFirst(opts[0], '(?i)\\\\bvalue\\\\s*=\\\\s*[\"\\']?([0-9]{4}-[0-9]{4}-[12])(?:[\"\\']|\\\\s|>)', 1) : '' }",
+    "blocks": "fn(c) { let hidden = regexAll(c['html'], \"(?is)<div\\\\b(?=[^>]*\\\\bclass\\\\s*=\\\\s*[\\\"'][^\\\"']*\\\\bkbcontent\\\\b[^\\\"']*[\\\"'])(?=[^>]*\\\\bstyle\\\\s*=\\\\s*[\\\"'][^\\\"']*display\\\\s*:\\\\s*none)[^>]*>([\\\\s\\\\S]*?)</div>\", 1); flatMap(hidden, fn(h) { filter(split(regexReplace(h, '-{21,}', '@@HNIU_SPLIT@@'), '@@HNIU_SPLIT@@'), fn(b) { trim(stripTags(b)) != '' }) }) }",
+    "rawBlocks": "fn(h) { let cells = dataCells(h); let cols = dayCols(h); flatMap(filter(cells, fn(c) { c['row'] > 0 && len(filter(cols, fn(d) { d['col'] == c['col'] })) == 1 }), fn(c) { let day = filter(cols, fn(d) { d['col'] == c['col'] })[0]['day']; map(blocks(c), fn(b) { {day:day,block:b} }) }) }",
+    "parseBlock": "fn(b) { let h = regexReplace(b['block'], '(?is)^(?:\\\\s|&nbsp;|<br\\\\s*/?>)+', ''); let name = trim(stripTags(regexFirst(h, '(?is)^([\\\\s\\\\S]*?)(?:<br\\\\s*/?>|<font\\\\b)', 1))); let teacher = trim(stripTags(regexFirst(h, \"(?is)<font[^>]*title\\\\s*=\\\\s*[\\\"']教师[\\\"'][^>]*>([\\\\s\\\\S]*?)</font>\", 1))); let room = trim(stripTags(regexFirst(h, \"(?is)<font[^>]*title\\\\s*=\\\\s*[\\\"']教室[\\\"'][^>]*>([\\\\s\\\\S]*?)</font>\", 1))); let raw = trim(stripTags(regexFirst(h, \"(?is)<font[^>]*title\\\\s*=\\\\s*[\\\"']周次\\\\(节次\\\\)[\\\"'][^>]*>([\\\\s\\\\S]*?)</font>\", 1))); let weekText = regexFirst(raw, '^(.+?)\\\\s*\\\\[', 1); let nums = map(regexAll(regexFirst(raw, '\\\\[([0-9\\\\-]+)节\\\\]', 1), '[0-9]+', 0), fn(n) { int(n) }); let validSections = len(nums) > 0 && nums[0] >= 1 && nums[len(nums)-1] <= 12 && nums == range(nums[0], nums[len(nums)-1]+1); let weeks = weekRanges(weekText); let validWeeks = len(weeks) > 0 && len(filter(weeks, fn(w) { w < 1 || w > 20 })) == 0; name != '' && validSections && validWeeks ? {name:name,teacher:teacher,room:room,day:b['day'],start:nums[0],end:nums[len(nums)-1],weeks:weeks} : null }",
+    "parsedRows": "fn(h) { filter(map(rawBlocks(h), fn(b) { parseBlock(b) }), fn(r) { r != null }) }",
+    "validPage": "fn(h) { let cells = dataCells(h); let cols = dayCols(h); let raw = rawBlocks(h); let last = len(cells) > 0 ? cells[len(cells)-1]['row'] : 0; len(cells) > 7 && last > 0 && len(filter(range(1,last+1), fn(i) { len(filter(cells, fn(c) { c['row'] == i && len(filter(cols,fn(d) { d['col'] == c['col'] })) == 1 })) != 7 })) == 0 && map(cols, fn(d) { d['day'] }) == [1,2,3,4,5,6,7] && len(raw) == len(parsedRows(h)) && len(filter(cells, fn(c) { c['row'] > 0 && len(filter(cols, fn(d) { d['col'] == c['col'] })) > 0 && trim(c['text']) != '' && len(blocks(c)) == 0 })) == 0 }",
+    "footerRow": "fn(h) { let tab = regexFirst(h, \"(?is)<table\\\\b(?=[^>]*\\\\bid\\\\s*=\\\\s*[\\\"']timetable[\\\"'])[^>]*>([\\\\s\\\\S]*?)</table>\", 1); let rows = regexAll(tab, '(?is)<tr\\\\b[^>]*>([\\\\s\\\\S]*?)</tr>', 1); let last = len(rows) > 0 ? rows[len(rows)-1] : ''; let label = trim(stripTags(regexFirst(last, '(?is)^\\\\s*<th\\\\b[^>]*>([\\\\s\\\\S]*?)</th>', 1))); let shape = regexFirst(last, \"(?is)^\\\\s*<th\\\\b[^>]*>[\\\\s\\\\S]*?</th>\\\\s*<td\\\\b(?=[^>]*\\\\bcolspan\\\\s*=\\\\s*(?:\\\"7\\\"|'7'|7(?=\\\\s|>)))[^>]*>[\\\\s\\\\S]*?</td>\\\\s*$\", 0); (label == '备注:' || label == '备注：' || label == '备注') && shape != '' && !contains(last,'kbcontent') && len(regexAll(last,'(?is)<t[hd]\\\\b',0)) == 2 ? len(rows)-1 : -1 }",
+    "dataCells": "fn(h) { let footer = footerRow(h); filter(tableCells(h), fn(c) { c['row'] != footer }) }"
+  },
+  "prepare": [
+    {
+      "request": {
+        "method": "GET",
+        "url": "base + '/xskb/xskb_list.do'",
+        "raw": true,
+        "acceptHttpError": true,
+        "headers": {
+          "Referer": "'https://jw.hniu.cn/jsxsd/framework/xsMain.htmlx'",
+          "Accept": "'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8'"
+        }
+      },
+      "check": "httpStatus == 200 && validPage(body) && termEcho(body) == requestedTerm",
+      "error": "未能确认当前学期的教务课表。请确认已进入教务系统；若已登录仍失败，请反馈页面结构，不要反复登录。",
+      "outputs": [
+        [
+          "confirmedTerm",
+          "termEcho(body)"
+        ]
+      ]
+    }
+  ],
+  "capabilities": [
+    {
+      "id": "timetable",
+      "kind": "timetable",
+      "title": "学期课表",
+      "action": "同步学期课表",
+      "request": {
+        "method": "GET",
+        "url": "base + '/xskb/xskb_list.do'",
+        "raw": true,
+        "acceptHttpError": true,
+        "headers": {
+          "Referer": "'https://jw.hniu.cn/jsxsd/framework/xsMain.htmlx'",
+          "Accept": "'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8'"
+        }
+      },
+      "once": true,
+      "probe": false,
+      "check": "httpStatus == 200 && validPage(body) && termEcho(body) == confirmedTerm",
+      "error": "未能核对教务返回学期或完整课表，已取消同步。",
+      "totalWeeks": "20",
+      "term": "confirmedTerm",
+      "maxSections": "12",
+      "mergeAdjacent": true,
+      "rows": "parsedRows(body)",
+      "row": {
+        "name": "row['name']",
+        "code": "''",
+        "group": "''",
+        "teacher": "row['teacher']",
+        "room": "row['room']",
+        "sections": "[row['start'], row['end']]",
+        "day": "row['day']",
+        "weeks": "row['weeks']",
+        "note": "''"
+      },
+      "timeSlots": "['08:30-09:10','09:20-10:00','10:20-11:00','11:10-11:50','14:00-14:40','14:50-15:30','15:50-16:30','16:40-17:20','18:40-19:20','19:30-20:10','20:20-21:00','21:10-21:50']"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "format": 1,
+  "id": "malformed",
+  "capability": "timetable",
+  "stage": "check",
+  "input": {
+    "body": "<select id=\"xnxq01id\"><option value=\"2026-2027-1\" selected=\"selected\">2026-2027-1</option></select><table id=\"timetable\"><tr><th>节次</th><th>星期一</th><th>星期二</th><th>星期三</th><th>星期四</th><th>星期五</th><th>星期六</th><th>星期日</th></tr><tr><th>上午</th><td><div class=\"kbcontent\" style=\"display: none;\">合成课程甲<br/><font title=\"教师\">教师甲</font><br/><font title=\"周次(节次)\">1-9,11-17(周)[01-02-03-04节]</font><br/><font title=\"教室\">教室甲</font>---------------------损坏课<br/><font title=\"教师\">甲</font><br/><font title=\"周次(节次)\">1-10(周)[01-03节]</font><br/><font title=\"教室\">乙</font></div></td><td></td><td></td><td></td><td></td><td></td><td></td></tr></table>",
+    "httpStatus": 200
+  },
+  "context": {
+    "confirmedTerm": "2026-2027-1"
+  },
+  "expect": false
+}

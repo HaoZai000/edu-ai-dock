@@ -1602,6 +1602,21 @@
       "path": "packs/hfue/standard.json"
     },
     {
+      "id": "hniu",
+      "name": "湖南信息职业技术学院",
+      "description": "办事大厅手动认证后进入教务系统，同步学期课表（需支持 webLogin 的客户端）。",
+      "version": "1.0.2",
+      "maintainer": "LiYH2008",
+      "category": "school",
+      "capabilities": [
+        {
+          "id": "timetable",
+          "title": "学期课表"
+        }
+      ],
+      "path": "packs/hniu/standard.json"
+    },
+    {
       "id": "hzcu",
       "name": "浙大城市学院教务（正方 V9）",
       "description": "浙大城市学院正方 V9 教务：使用学号与密码自动登录，读取当前学年学期与校历并同步学期课表，查询成绩、考试安排与学分要求。",
