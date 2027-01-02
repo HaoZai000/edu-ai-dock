@@ -1,0 +1,60 @@
+{
+  "format": 1,
+  "id": "courses",
+  "capability": "timetable",
+  "stage": "rows",
+  "input": {
+    "body": "<select id=\"xnxq01id\"><option value=\"2026-2027-1\" selected=\"selected\">2026-2027-1</option></select><table id=\"timetable\"><tr><th>节次</th><th>星期一</th><th>星期二</th><th>星期三</th><th>星期四</th><th>星期五</th><th>星期六</th><th>星期日</th></tr><tr><th>上午</th><td><div class=\"kbcontent\" style=\"display: none;\">合成课程甲<br/><font title=\"教师\">教师甲</font><br/><font title=\"周次(节次)\">1-9,11-17(周)[01-02-03-04节]</font><br/><font title=\"教室\">教室甲</font>---------------------合成课程乙<br/><font title=\"教师\">教师乙</font><br/><font title=\"周次(节次)\">12-15(周)[05-06节]</font><br/><font title=\"教室\">教室乙</font></div></td><td></td><td></td><td></td><td></td><td></td><td></td></tr></table>",
+    "httpStatus": 200
+  },
+  "context": {
+    "confirmedTerm": "2026-2027-1"
+  },
+  "expect": {
+    "count": 2,
+    "items": [
+      {
+        "name": "合成课程甲",
+        "teacher": "教师甲",
+        "room": "教室甲",
+        "day": 1,
+        "sections": [
+          1,
+          4
+        ],
+        "weeks": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17
+        ]
+      },
+      {
+        "name": "合成课程乙",
+        "day": 1,
+        "sections": [
+          5,
+          6
+        ],
+        "weeks": [
+          12,
+          13,
+          14,
+          15
+        ]
+      }
+    ]
+  }
+}
