@@ -42,7 +42,11 @@
     "termNoText": "xqmValue == '3' ? '1' : (xqmValue == '12' ? '2' : (xqmValue == '16' ? '3' : xqmValue))",
     "termLabel": "xnmValue + '-' + str(int(xnmValue) + 1) + '-' + termNoText",
     "fallbackTerms": "flatMap(xqmOptions, fn(q) { trim(str(q)) == xqmValue || trim(str(q)) == '' ? [] : [{'xnmValue': xnmValue, 'xqmValue': trim(str(q))}] })",
-    "examTime": "fn(raw) { let s = trim(str(raw)); let d = regexFirst(s, '(\\\\d{4}-\\\\d{2}-\\\\d{2})', 1); let t = regexFirst(s, '(\\\\d{2}:\\\\d{2}-\\\\d{2}:\\\\d{2})', 1); len(d) > 0 && len(t) > 0 ? d + ' ' + t : '' }"
+    "examTime": "fn(raw) { let s = trim(str(raw)); let d = regexFirst(s, '(\\\\d{4}-\\\\d{2}-\\\\d{2})', 1); let t = regexFirst(s, '(\\\\d{2}:\\\\d{2}-\\\\d{2}:\\\\d{2})', 1); len(d) > 0 && len(t) > 0 ? d + ' ' + t : '' }",
+    "isArray": "fn(v) { v == [] || (v != null && v != str(v) && substring(trim(str(v)), 0, 1) == '[') }",
+    "hasRows": "fn(obj, key) { obj != null && obj != str(obj) && substring(trim(str(obj)), 0, 1) == '{' && isArray(obj[key]) }",
+    "parseSections": "fn(v) { let raw = replace(replace(replace(replace(replace(replace(replace(str(v), '第', ''), '节', ''), '至', '-'), '～', '-'), '~', '-'), '—', '-'), '－', '-'); let s = sections(raw, ''); s != null ? s : (regexFirst(trim(raw), '^[0-9]+$', 0) != '' ? [int(raw), int(raw)] : null) }",
+    "weeksOf": "fn(v) { let raw = replace(replace(replace(replace(replace(replace(replace(str(v), '第', ''), '周', ''), '；', ','), ';', ','), '、', ','), '至', '-'), '，', ','); let norm = replace(replace(replace(replace(raw, '～', '-'), '~', '-'), '—', '-'), '－', '-'); weekRanges(norm) }"
   },
   "login": {
     "attempts": 1,
@@ -223,14 +227,15 @@
           "Accept": "'text/html'"
         }
       },
-      "check": "len(htmlOptionValues(body, 'xqm')) > 0",
+      "check": "httpStatus == 200 && len(htmlOptionValues(body, 'xqm')) > 0 && contains(str(body), 'xnm')",
       "error": "教务课表页面加载失败：登录状态可能已失效，请重试",
       "outputs": [
         [
           "xqmOptions",
           "htmlOptionValues(body, 'xqm')"
         ]
-      ]
+      ],
+      "message": "httpStatus != 200 ? '教务课表页面加载失败（HTTP ' + str(httpStatus) + '），请稍后重试' : ''"
     },
     {
       "request": {
@@ -262,7 +267,10 @@
           "weekCount",
           "let n = len(largestRows(body)); n >= 1 && n <= 30 ? n : 20"
         ]
-      ]
+      ],
+      "check": "httpStatus == 200 && body != null && body != str(body) && len(largestRows(body)) > 0 && len(largestRows(body)) <= 30",
+      "message": "let b = body != null && body != str(body) && substring(trim(str(body)), 0, 1) == '{' ? body : toMap([]); let m = trim(pick(b, ['msg', 'message'])); len(m) > 0 ? m : (httpStatus != 200 ? '服务器返回状态码 ' + str(httpStatus) : '')",
+      "error": "校历信息获取失败：请检查教务登录状态后重试"
     }
   ],
   "capabilities": [
@@ -303,13 +311,13 @@
       "once": true,
       "probe": false,
       "mergeAdjacent": false,
-      "check": "str(pick(body, ['kbList'])) != ''",
+      "check": "httpStatus == 200 && hasRows(body, 'kbList')",
       "error": "课表返回异常：登录状态可能已失效或本学期暂无数据",
       "totalWeeks": "weekCount",
       "term": "termLabel",
       "maxSections": "12",
       "startDate": "trim(str(semesterStartDate))",
-      "rows": "let list = body['kbList']; filter(list != null ? list : [], fn(r) { let sd = sections(str(pick(r, ['jcs'])), ''); let wk = weekRanges(pick(r, ['zcd'])); let d = str(pick(r, ['xqj'])); len(trim(str(pick(r, ['kcmc'])))) > 0 && regexFirst(d, '^[1-7]$', 0) != '' && sd != null && sd[0] >= 1 && sd[1] <= maxSections && len(wk) > 0 })",
+      "rows": "hasRows(body, 'kbList') ? filter(body['kbList'], fn(r) { let sd = parseSections(pick(r, ['jcs'])); let wk = weeksOf(pick(r, ['zcd'])); let d = trim(str(pick(r, ['xqj']))); len(trim(str(pick(r, ['kcmc'])))) > 0 && regexFirst(d, '^[1-7]$', 0) != '' && sd != null && sd[0] >= 1 && sd[1] >= sd[0] && sd[1] <= maxSections && len(wk) > 0 }) : []",
       "row": {
         "name": "trim(str(pick(row, ['kcmc'])))",
         "code": "trim(str(pick(row, ['kch'])))",
@@ -317,14 +325,15 @@
         "teacher": "trim(str(pick(row, ['xm'])))",
         "room": "trim(str(pick(row, ['cdmc'])))",
         "note": "trim(str(pick(row, ['xqmc'])))",
-        "sections": "sections(str(pick(row, ['jcs'])), '')",
-        "day": "int(pick(row, ['xqj']))",
-        "weeks": "weekRanges(pick(row, ['zcd']))"
+        "sections": "parseSections(pick(row, ['jcs']))",
+        "day": "let d = trim(str(pick(row, ['xqj']))); regexFirst(d, '^[1-7]$', 0) != '' ? int(d) : 0",
+        "weeks": "weeksOf(pick(row, ['zcd']))"
       },
       "fallback": {
         "candidates": "fallbackTerms",
         "maxTries": 4
-      }
+      },
+      "message": "let b = body != null && body != str(body) && substring(trim(str(body)), 0, 1) == '{' ? body : toMap([]); let m = trim(pick(b, ['msg', 'message'])); len(m) > 0 ? m : (contains(str(body), 'login_slogin') || contains(str(body), 'id=\"yhm\"') ? '登录状态已失效，请重新登录' : '')"
     },
     {
       "id": "grades",
@@ -368,9 +377,9 @@
           ]
         ]
       },
-      "check": "str(pick(body, ['items'])) != ''",
+      "check": "httpStatus == 200 && hasRows(body, 'items')",
       "error": "成绩查询未成功：登录状态可能已失效，请稍后重试",
-      "rows": "let list = body['items']; list != null ? list : []",
+      "rows": "body['items']",
       "rowTitle": "pick(row, ['kcmc', 'kch'])",
       "columns": [
         {
@@ -407,7 +416,8 @@
         "size": 100,
         "total": "let t = trim(str(pick(body, ['totalResult', 'totalCount']))); len(regexFirst(t, '^[0-9]+$', 0)) > 0 ? int(t) : 0",
         "maxPages": 20
-      }
+      },
+      "message": "let b = body != null && body != str(body) && substring(trim(str(body)), 0, 1) == '{' ? body : toMap([]); let m = trim(pick(b, ['msg', 'message'])); len(m) > 0 ? m : (contains(str(body), 'login_slogin') || contains(str(body), 'id=\"yhm\"') ? '登录状态已失效，请重新登录' : '')"
     },
     {
       "id": "exams",
@@ -451,9 +461,9 @@
           ]
         ]
       },
-      "check": "str(pick(body, ['items'])) != ''",
+      "check": "httpStatus == 200 && hasRows(body, 'items')",
       "error": "考试安排查询未成功：登录状态可能已失效，请稍后重试",
-      "rows": "let list = body['items']; list != null ? list : []",
+      "rows": "body['items']",
       "rowTitle": "pick(row, ['kcmc', 'ksmc'])",
       "columns": [
         {
@@ -486,7 +496,8 @@
         "size": 100,
         "total": "let t = trim(str(pick(body, ['totalResult', 'totalCount']))); len(regexFirst(t, '^[0-9]+$', 0)) > 0 ? int(t) : 0",
         "maxPages": 10
-      }
+      },
+      "message": "let b = body != null && body != str(body) && substring(trim(str(body)), 0, 1) == '{' ? body : toMap([]); let m = trim(pick(b, ['msg', 'message'])); len(m) > 0 ? m : (contains(str(body), 'login_slogin') || contains(str(body), 'id=\"yhm\"') ? '登录状态已失效，请重新登录' : '')"
     }
   ]
 }
