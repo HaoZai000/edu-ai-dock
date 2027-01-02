@@ -1,0 +1,166 @@
+{
+  "format": 1,
+  "id": "exams-time-edge",
+  "capability": "exams",
+  "stage": "rows",
+  "input": {
+    "httpStatus": 200,
+    "body": {
+      "code": "0",
+      "datas": {
+        "queryMyExamArrangeMent": {
+          "stuInfo": {
+            "XH": "209900000001"
+          },
+          "showkeys": [
+            "KCM",
+            "KSRQ"
+          ],
+          "arranged": [
+            {
+              "KCM": "示例笔试区间课丁",
+              "KCH": "DEMO4005",
+              "KXH": "2055",
+              "KSXH": "2055",
+              "KSRQ": "2099-01-08",
+              "SHOWKSSJ": "09:00-11:40",
+              "JSSJ": "11:40",
+              "KSSJ": "09:00",
+              "KSSJMS": "2099年01月08日 09:00-11:40 星期四",
+              "JASMC": "示例楼A101",
+              "ZWH": 2.0,
+              "KSSJAPLX": "01",
+              "KSDM_DISPLAY": "2099-2100学年 秋季学期 \"期末统考\"（示例校区）",
+              "SKJS": "示例教师己",
+              "KSSM": "闭卷",
+              "PKSM": null,
+              "XNXQDM": "2099-2100-1"
+            },
+            {
+              "KCM": "示例报告提交课戊",
+              "KCH": "DEMO4006",
+              "KXH": "2002",
+              "KSXH": "2002",
+              "KSRQ": "",
+              "SHOWKSSJ": "",
+              "JSSJ": "",
+              "KSSJ": "",
+              "KSSJMS": "2099年01月09日 23:59前提交",
+              "JASMC": null,
+              "ZWH": null,
+              "KSSJAPLX": "02",
+              "KSDM_DISPLAY": "2099-2100学年 秋季学期 课程考核（示例校区）",
+              "SKJS": "示例教师庚",
+              "KSSM": null,
+              "PKSM": null,
+              "XNXQDM": "2099-2100-1"
+            },
+            {
+              "KCM": "示例单时刻笔试己",
+              "KCH": "DEMO4007",
+              "KXH": "2056",
+              "KSXH": "2056",
+              "KSRQ": "2099-01-10",
+              "SHOWKSSJ": "14:00",
+              "JSSJ": null,
+              "KSSJ": null,
+              "KSSJMS": "2099年01月10日 14:00 星期日",
+              "JASMC": null,
+              "ZWH": null,
+              "KSSJAPLX": "01",
+              "KSDM_DISPLAY": "2099-2100学年 秋季学期 \"期末统考\"（示例校区）",
+              "SKJS": "示例教师辛",
+              "KSSM": "闭卷",
+              "PKSM": null,
+              "XNXQDM": "2099-2100-1"
+            },
+            {
+              "KCM": "示例无完整日期考核庚",
+              "KCH": "DEMO4008",
+              "KXH": "2057",
+              "KSXH": "2057",
+              "KSRQ": "",
+              "SHOWKSSJ": "",
+              "JSSJ": "",
+              "KSSJ": "",
+              "KSSJMS": "1月12日 23:59前提交",
+              "JASMC": null,
+              "ZWH": null,
+              "KSSJAPLX": "02",
+              "KSDM_DISPLAY": "2099-2100学年 秋季学期 课程考核（示例校区）",
+              "SKJS": "示例教师壬",
+              "KSSM": null,
+              "PKSM": null,
+              "XNXQDM": "2099-2100-1"
+            }
+          ],
+          "notArranged": [
+            {
+              "KCM": "未排考全空示例课",
+              "KCH": "DEMO4998",
+              "XNXQDM": "2099-2100-1"
+            }
+          ]
+        }
+      }
+    },
+    "finalUrl": "https://deanservices.swpu.edu.cn/jwapp/sys/wdkwapp/api/wdks/queryMyExamArrangeMent.do"
+  },
+  "expect": {
+    "count": 5,
+    "items": [
+      {
+        "title": "示例笔试区间课丁",
+        "fields": {
+          "time": "2099-01-08 09:00-11:40",
+          "timeKind": "考试时间",
+          "location": "示例楼A101",
+          "seat": "2",
+          "examName": "期末统考",
+          "note": "笔试考试 ｜ 闭卷",
+          "examId": "DEMO4005-2055-01",
+          "term": "2099-2100-1"
+        }
+      },
+      {
+        "title": "示例报告提交课戊",
+        "fields": {
+          "timeKind": "截止时间",
+          "examName": "考核",
+          "note": "2099-01-09 23:59 截止（未排）",
+          "examId": "DEMO4006-2002-02",
+          "term": "2099-2100-1"
+        }
+      },
+      {
+        "title": "示例单时刻笔试己",
+        "fields": {
+          "timeKind": "考试时间",
+          "examName": "期末统考",
+          "note": "2099-01-10 未排 ｜ 笔试考试 ｜ 闭卷",
+          "examId": "DEMO4007-2056-01",
+          "term": "2099-2100-1"
+        }
+      },
+      {
+        "title": "示例无完整日期考核庚",
+        "fields": {
+          "timeKind": "未安排",
+          "examName": "考核",
+          "note": "23:59 截止（未排）",
+          "examId": "DEMO4008-2057-02",
+          "term": "2099-2100-1"
+        }
+      },
+      {
+        "title": "未排考全空示例课",
+        "fields": {
+          "timeKind": "未安排",
+          "note": "截止时间待通知",
+          "examId": "DEMO4998--",
+          "term": "2099-2100-1"
+        }
+      }
+    ]
+  }
+}

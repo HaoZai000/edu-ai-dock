@@ -3,8 +3,8 @@
   "id": "swpu",
   "name": "西南石油大学教务",
   "description": "西南石油大学教务系统（金智 jwapp）自动登录版：填写学号/教工号与教务密码，应用自动获取并识别 4 位图形验证码（不区分大小写）完成登录，按学期同步整学期课表，查询全部学期成绩、考试/考核安排、培养方案学分要求与学业监测课程明细。若密码错误或账号被锁定会停止重试。",
-  "version": "2.0.0",
-  "maintainer": "p3049288904",
+  "version": "2.0.4",
+  "maintainer": "Eira",
   "category": "school",
   "fields": [
     {
@@ -509,7 +509,7 @@
       "columns": [
         {
           "label": "考试时间",
-          "expr": "let d = trim(str(row['KSRQ'])); let s = trim(str(row['SHOWKSSJ'])); let e = trim(str(row['JSSJ'])); let t = regexFirst(trim(str(row['KSSJMS'])), '([0-9]{2}:[0-9]{2})', 1); (isTimedExam(row) && len(s) > 0 && len(e) > 0) ? (d + ' ' + s + '-' + e) : (len(t) > 0 ? (d + ' ' + t) : (d != '' ? d : trim(str(row['KSSJMS']))))",
+          "expr": "let ksrq = trim(str(row['KSRQ'])); let kssjms = trim(str(row['KSSJMS'])); let dIso = regexFirst(ksrq, '([0-9]{4}-[0-9]{1,2}-[0-9]{1,2})', 1); let y = len(dIso) > 0 ? substring(dIso, 0, 4) : regexFirst(kssjms, '([0-9]{4})[-/年]', 1); let mo = len(dIso) > 0 ? regexFirst(dIso, '-([0-9]{1,2})-', 1) : regexFirst(kssjms, '[-/年]([0-9]{1,2})[-/月]', 1); let dy = len(dIso) > 0 ? regexFirst(dIso, '-([0-9]{1,2})$', 1) : regexFirst(kssjms, '[月/-]([0-9]{1,2})日?', 1); let hasD = len(y) == 4 && len(mo) > 0 && len(dy) > 0; let dClean = hasD ? (y + '-' + padStart(mo, 2, '0') + '-' + padStart(dy, 2, '0')) : ''; let show = trim(str(row['SHOWKSSJ'])); let sH = regexFirst(show, '^([0-9]{1,2}):[0-9]{2}', 1); let sM = regexFirst(show, '^[0-9]{1,2}:([0-9]{2})', 1); let sH2 = len(sH) > 0 ? sH : regexFirst(kssjms, '([0-9]{1,2}):[0-9]{2}', 1); let sM2 = len(sH) > 0 ? sM : regexFirst(kssjms, '[0-9]{1,2}:([0-9]{2})', 1); let eRaw = trim(str(row['JSSJ'])); let eH = regexFirst(eRaw, '^([0-9]{1,2}):[0-9]{2}', 1); let eM = regexFirst(eRaw, '^[0-9]{1,2}:([0-9]{2})', 1); let eH2 = len(eH) > 0 ? eH : regexFirst(kssjms, '[-~—–至到] *([0-9]{1,2}):[0-9]{2}', 1); let eM2 = len(eH) > 0 ? eM : regexFirst(kssjms, '[-~—–至到] *[0-9]{1,2}:([0-9]{2})', 1); let sMin = len(sH2) > 0 && len(sM2) > 0 ? int(sH2) * 60 + int(sM2) : -1; let eMin = len(eH2) > 0 && len(eM2) > 0 ? int(eH2) * 60 + int(eM2) : -1; let rangeOk = sMin >= 0 && sMin < 1440 && eMin > sMin && eMin < 1440; len(dClean) > 0 && isTimedExam(row) && rangeOk ? (dClean + ' ' + padStart(str(int(sH2)), 2, '0') + ':' + sM2 + '-' + padStart(str(int(eH2)), 2, '0') + ':' + eM2) : ''",
           "key": "time"
         },
         {
@@ -529,7 +529,7 @@
         },
         {
           "label": "考试类型",
-          "expr": "let raw = trim(str(row['KSDM_DISPLAY'])); let b = regexFirst(raw, '学期\\s*([^（(]+)[（(]', 1); b != '' ? trim(replace(b, '\"', '')) : (isTimedExam(row) ? '课程考试' : (len(raw) > 0 || len(trim(str(row['KSSJMS']))) > 0 ? '课程考核' : ''))",
+          "expr": "let raw = trim(str(row['KSDM_DISPLAY'])); let b = regexFirst(raw, '学期\\s*([^（(]+)[（(]', 1); let base = b != '' ? trim(replace(b, '\"', '')) : (isTimedExam(row) ? '考试' : (len(raw) > 0 || len(trim(str(row['KSSJMS']))) > 0 ? '考核' : '')); replace(base, '课程', '')",
           "key": "examName"
         },
         {
@@ -542,7 +542,7 @@
         },
         {
           "label": "考试说明",
-          "expr": "let p = trim(pick(row, ['KSSM', 'PKSM'])); isTimedExam(row) ? p : (len(trim(str(row['KSSJMS']))) > 0 ? ('考核截止时间：' + trim(str(row['KSSJMS'])) + (len(p) > 0 ? ' ｜ ' + p : '')) : p)",
+          "expr": "let timed = isTimedExam(row); let kssjms = trim(str(row['KSSJMS'])); let ksrq = trim(str(row['KSRQ'])); let dIso = regexFirst(ksrq, '([0-9]{4}-[0-9]{1,2}-[0-9]{1,2})', 1); let y = len(dIso) > 0 ? substring(dIso, 0, 4) : regexFirst(kssjms, '([0-9]{4})[-/年]', 1); let mo = len(dIso) > 0 ? regexFirst(dIso, '-([0-9]{1,2})-', 1) : regexFirst(kssjms, '[-/年]([0-9]{1,2})[-/月]', 1); let dy = len(dIso) > 0 ? regexFirst(dIso, '-([0-9]{1,2})$', 1) : regexFirst(kssjms, '[月/-]([0-9]{1,2})日?', 1); let hasD = len(y) == 4 && len(mo) > 0 && len(dy) > 0; let dClean = hasD ? (y + '-' + padStart(mo, 2, '0') + '-' + padStart(dy, 2, '0')) : ''; let datePrefix = len(mo) > 0 && len(dy) > 0 ? (str(int(mo)) + '月' + str(int(dy)) + '日 ') : ''; let show = trim(str(row['SHOWKSSJ'])); let jssj = trim(str(row['JSSJ'])); let t1 = regexFirst(kssjms, '([0-9]{1,2}:[0-9]{2})', 1); let t2 = len(t1) > 0 ? t1 : regexFirst(show, '^([0-9]{1,2}:[0-9]{2})', 1); let t3 = len(t2) > 0 ? t2 : regexFirst(jssj, '^([0-9]{1,2}:[0-9]{2})', 1); let h = len(t3) > 0 ? regexFirst(t3, '^([0-9]{1,2}):', 1) : ''; let m = len(t3) > 0 ? regexFirst(t3, ':([0-9]{2})$', 1) : ''; let hm = len(h) > 0 && len(m) > 0 ? padStart(str(int(h)), 2, '0') + ':' + m : ''; let p = trim(str(pick(row, ['KSSM']))); let p2 = trim(str(pick(row, ['PKSM']))); let extra = len(p) > 0 ? p : p2; let sH = regexFirst(show, '^([0-9]{1,2}):[0-9]{2}', 1); let sM = regexFirst(show, '^[0-9]{1,2}:([0-9]{2})', 1); let sH2 = len(sH) > 0 ? sH : regexFirst(kssjms, '([0-9]{1,2}):[0-9]{2}', 1); let sM2 = len(sH) > 0 ? sM : regexFirst(kssjms, '[0-9]{1,2}:([0-9]{2})', 1); let eRaw = trim(str(row['JSSJ'])); let eH = regexFirst(eRaw, '^([0-9]{1,2}):[0-9]{2}', 1); let eM = regexFirst(eRaw, '^[0-9]{1,2}:([0-9]{2})', 1); let eH2 = len(eH) > 0 ? eH : regexFirst(kssjms, '[-~—–至到] *([0-9]{1,2}):[0-9]{2}', 1); let eM2 = len(eH) > 0 ? eM : regexFirst(kssjms, '[-~—–至到] *[0-9]{1,2}:([0-9]{2})', 1); let sMin = len(sH2) > 0 && len(sM2) > 0 ? int(sH2) * 60 + int(sM2) : -1; let eMin = len(eH2) > 0 && len(eM2) > 0 ? int(eH2) * 60 + int(eM2) : -1; let rangeOk = sMin >= 0 && eMin > sMin && eMin < 1440; let singleOk = sMin >= 15 && sMin + 120 < 1440; let examNote = len(extra) > 0 ? ('笔试考试 ｜ ' + extra) : '笔试考试'; timed ? (rangeOk ? examNote : (hasD ? (dClean + ' 未排 ｜ ' + examNote) : ('时间未排 ｜ ' + examNote))) : (hasD ? (len(hm) > 0 ? (dClean + ' ' + hm + ' 截止（未排）') : (dClean + ' 截止时间待通知')) : (len(hm) > 0 ? (hm + ' 截止（未排）') : '截止时间待通知'))",
           "key": "note"
         },
         {
