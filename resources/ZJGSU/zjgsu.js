@@ -42,7 +42,10 @@
   }
 
   const BASE = location.origin;
-  const INDEX_PATH = '/jwglxt/kbcx/xskbcx_cxXskbcxIndex.html?gnmkdm=N2151';
+  const INDEX_PATHS = [
+    '/jwglxt/kbcx/xskbcx_cxXskbcxIndex.html?gnmkdm=N2151&layout=default',
+    '/jwglxt/kbcx/xskbcx_cxXskbcxIndex.html?gnmkdm=N2151'
+  ];
   const KB_PATH = '/jwglxt/kbcx/xskbcx_cxXsgrkb.html?gnmkdm=N2151';
   const JC_PATH = '/jwglxt/kbcx/xskbcx_cxRjc.html?gnmkdm=N2151';
   const CAL_PATH = '/jwglxt/kbcx/xskbcxZccx_cxZcByXnxq.html?gnmkdm=N2154';
@@ -78,13 +81,14 @@
   function parseWeeks(raw) {
     const out = new Set();
     if (!raw) return [];
-    String(raw).split(/[,，;；]/).forEach(function (part) {
-      let seg = part.trim();
-      if (!seg) return;
+    const parts = String(raw).split(/[,，;；]/);
+    for (let pi = 0; pi < parts.length; pi++) {
+      let seg = parts[pi].trim();
+      if (!seg) continue;
       const onlyOdd = seg.indexOf('单') >= 0;
       const onlyEven = seg.indexOf('双') >= 0;
       seg = seg.replace(/第/g, '').replace(/[周（）()单双\s]/g, '');
-      if (!seg) return;
+      if (!seg) continue;
       const push = function (w) {
         if (w < 1 || w > 30) return;
         if (onlyOdd && w % 2 === 0) return;
@@ -99,7 +103,7 @@
       } else if (/^\d+$/.test(seg)) {
         push(parseInt(seg, 10));
       }
-    });
+    }
     return Array.from(out).sort(function (a, b) { return a - b; });
   }
 
@@ -158,7 +162,8 @@
     // 同课同周次下把相邻节次并成一段
     const byW = new Map();
     const s1 = [];
-    base.forEach(function (c) {
+    for (let bi = 0; bi < base.length; bi++) {
+      const c = base[bi];
       const k = [c.name, c.teacher, c.position, c.day].join('\u0001') + '\u0002' + c.weeks.join(',');
       const a = byW.get(k) || [];
       let done = false;
@@ -173,11 +178,12 @@
         s1.push(cp);
       }
       byW.set(k, a);
-    });
+    }
 
     // 同课同节次合并周次
     const byS = new Map();
-    s1.forEach(function (c) {
+    for (let si = 0; si < s1.length; si++) {
+      const c = s1[si];
       const k = [c.name, c.teacher, c.position, c.day, c.startSection, c.endSection].join('\u0001');
       const p = byS.get(k);
       if (p) {
@@ -185,7 +191,7 @@
       } else {
         byS.set(k, Object.assign({}, c, { weeks: c.weeks.slice() }));
       }
-    });
+    }
 
     return { courses: Array.from(byS.values()), skipped: skipped };
   }
@@ -196,32 +202,152 @@
     if (!os) {
       try { os = sel.querySelectorAll('option'); } catch (e) { os = []; }
     }
-    return Array.prototype.slice.call(os || [])
-      .map(function (o) {
-        return {
-          v: String(o.value != null ? o.value : '').trim(),
-          t: String(o.textContent != null ? o.textContent : (o.text != null ? o.text : '')).trim(),
-          s: !!o.selected
-        };
-      })
-      .filter(function (o) { return o.v && o.v !== '00'; });
+    const out = [];
+    if (!os) return out;
+    for (let i = 0; i < os.length; i++) {
+      const o = os[i];
+      const v = String(o.value != null ? o.value : '').trim();
+      if (!v || v === '00') continue;
+      out.push({
+        v: v,
+        t: String(o.textContent != null ? o.textContent : (o.text != null ? o.text : '')).trim(),
+        s: !!o.selected
+      });
+    }
+    return out;
   }
 
-  function collect(doc) {
-    let y = readOptions(doc.querySelector('#xnm'));
-    let t = readOptions(doc.querySelector('#xqm'));
+  function looksLikeYearOption(o) {
+    return /^20\d{2}\s*[-—–~至]\s*20\d{2}$/.test(o.t) || /^(19|20)\d{2}$/.test(o.v);
+  }
+
+  function looksLikeTermOption(o) {
+    return /^(3|12|16)$/.test(o.v) || /^[123]$/.test(o.t);
+  }
+
+  // 在若干下拉框里找出学年、学期两个选择框：先认 id/name，再按选项内容兜底
+  function pickSelects(items) {
+    let y = [];
+    let t = [];
+    let yItem = null;
+    let tItem = null;
+    for (let ii = 0; ii < items.length; ii++) {
+      const it = items[ii];
+      if (!it.opts.length) continue;
+      if (!y.length && /xnm|xnd/.test(it.idn)) { y = it.opts; yItem = it; }
+      else if (!t.length && /xqm|xqd/.test(it.idn)) { t = it.opts; tItem = it; }
+    }
     if (!y.length || !t.length) {
+      let bestY = null;
+      let bestYS = 0;
+      let bestT = null;
+      let bestTS = 0;
+      for (let ii = 0; ii < items.length; ii++) {
+        const it = items[ii];
+        if (!it.opts.length) continue;
+        let ys = 0;
+        let ts = 0;
+        for (let oi = 0; oi < it.opts.length; oi++) {
+          const o = it.opts[oi];
+          if (looksLikeYearOption(o)) ys++;
+          if (looksLikeTermOption(o)) ts++;
+        }
+        if (ys >= 2 && ys > bestYS) { bestYS = ys; bestY = it; }
+        if (ts >= 2 && it.opts.length <= 6 && ts > bestTS) { bestTS = ts; bestT = it; }
+      }
+      if (!y.length && bestY && bestY !== tItem) { y = bestY.opts; yItem = bestY; }
+      if (!t.length && bestT && bestT !== yItem) { t = bestT.opts; tItem = bestT; }
+    }
+    return { y: y, t: t };
+  }
+
+  // 从 DOM 读取：用户正停在课表查询页时，下拉框就在当前页面里，不用再发请求
+  function collectFromDom(doc) {
+    if (!doc) return { y: [], t: [] };
+    const items = [];
+    try {
       const selects = doc.querySelectorAll('select');
       for (let i = 0; i < selects.length; i++) {
         const s = selects[i];
-        const os = readOptions(s);
-        if (!os.length) continue;
-        const idn = ((s.id || '') + ' ' + (s.name || '')).toLowerCase();
-        if (!y.length && /xnm|xnd/.test(idn)) y = os;
-        else if (!t.length && /xqm|xqd/.test(idn)) t = os;
+        items.push({
+          idn: ((s.id || '') + ' ' + (s.name || '')).toLowerCase(),
+          opts: readOptions(s)
+        });
       }
+    } catch (e) {
+      return { y: [], t: [] };
     }
-    return { y: y, t: t };
+    return pickSelects(items);
+  }
+
+  // 正则兜底：DOMParser 不可用或解析异常时直接扫 HTML 源码
+  function collectFromHtml(html) {
+    const src = String(html || '');
+    const items = [];
+    const selectRe = /<select\b([^>]*)>([\s\S]*?)<\/select>/gi;
+    let sm;
+    while ((sm = selectRe.exec(src))) {
+      const attrs = sm[1] || '';
+      const body = sm[2] || '';
+      const idParts = [];
+      const idRe = /\b(?:id|name)\s*=\s*["']?([^"'\s>]+)/gi;
+      let im;
+      while ((im = idRe.exec(attrs))) idParts.push(im[1]);
+      const opts = [];
+      const optRe = /<option\b([^>]*)>([\s\S]*?)<\/option>/gi;
+      let om;
+      while ((om = optRe.exec(body))) {
+        const oa = om[1] || '';
+        const vm = oa.match(/\bvalue\s*=\s*["']?([^"'\s>]*)/i);
+        const v = vm ? String(vm[1]).trim() : '';
+        if (!v || v === '00') continue;
+        const label = String(om[2] || '').replace(/<[^>]*>/g, '').replace(/&nbsp;/gi, ' ').trim();
+        opts.push({ v: v, t: label, s: /\bselected\b/i.test(oa) });
+      }
+      items.push({ idn: idParts.join(' ').toLowerCase(), opts: opts });
+    }
+    return pickSelects(items);
+  }
+
+  function looksLikeLoginPage(html) {
+    const s = String(html || '');
+    if (!s) return false;
+    return /login_slogin|cas\/login|id\s*=\s*["']?cs_login|name\s*=\s*["']?yhm/i.test(s);
+  }
+
+  // 取学年/学期下拉框：当前页面里就有就直接用；没有再去请求课表查询页解析
+  async function collectSemesterOptions() {
+    const onPage = collectFromDom(typeof document !== 'undefined' ? document : null);
+    if (onPage.y.length && onPage.t.length) return onPage;
+
+    const merged = { y: onPage.y.slice(), t: onPage.t.slice() };
+    let sawLoginPage = false;
+    for (let i = 0; i < INDEX_PATHS.length; i++) {
+      let html = '';
+      try {
+        html = await requestText(BASE + INDEX_PATHS[i], { credentials: 'same-origin' });
+      } catch (e) {
+        continue;
+      }
+      if (looksLikeLoginPage(html)) { sawLoginPage = true; continue; }
+      let got = { y: [], t: [] };
+      try {
+        got = collectFromDom(new DOMParser().parseFromString(html, 'text/html'));
+      } catch (e) {
+        got = { y: [], t: [] };
+      }
+      if (!got.y.length || !got.t.length) {
+        const fromHtml = collectFromHtml(html);
+        if (!got.y.length) got.y = fromHtml.y;
+        if (!got.t.length) got.t = fromHtml.t;
+      }
+      if (!merged.y.length && got.y.length) merged.y = got.y;
+      if (!merged.t.length && got.t.length) merged.t = got.t;
+      if (merged.y.length && merged.t.length) return merged;
+    }
+    if (merged.y.length && merged.t.length) return merged;
+    if (sawLoginPage) throw new Error('教务登录已失效，请在当前页面重新登录后再点导入');
+    throw new Error('未找到学年/学期下拉框，请确认已登录教务系统');
   }
 
   // 页面默认停在下一学期（选课学期），这里按当前日期推算应看的学年学期
@@ -267,20 +393,21 @@
       const rj = await postJson(JC_PATH,
         'xnm=' + encodeURIComponent(sem.xnm) + '&xqm=' + encodeURIComponent(sem.xqm));
       if (!Array.isArray(rj)) return [];
-      return rj.filter(function (r) { return r && r.jcmc != null && r.qssj && r.jssj; })
-        .map(function (r) {
-          return {
-            number: parseInt(r.jcmc, 10),
-            startTime: normalizeClock(r.qssj),
-            endTime: normalizeClock(r.jssj)
-          };
-        })
-        .filter(function (s) {
-          return s.number >= 1 &&
-            /^\d{1,2}:\d{2}$/.test(s.startTime) &&
-            /^\d{1,2}:\d{2}$/.test(s.endTime);
-        })
-        .sort(function (a, b) { return a.number - b.number; });
+      const list = [];
+      for (let i = 0; i < rj.length; i++) {
+        const r = rj[i];
+        if (!r || r.jcmc == null || !r.qssj || !r.jssj) continue;
+        const slot = {
+          number: parseInt(r.jcmc, 10),
+          startTime: normalizeClock(r.qssj),
+          endTime: normalizeClock(r.jssj)
+        };
+        if (!(slot.number >= 1)) continue;
+        if (!/^\d{1,2}:\d{2}$/.test(slot.startTime) || !/^\d{1,2}:\d{2}$/.test(slot.endTime)) continue;
+        list.push(slot);
+      }
+      list.sort(function (a, b) { return a.number - b.number; });
+      return list;
     } catch (e) {
       return [];
     }
@@ -314,20 +441,20 @@
 
   async function runImportFlow() {
     toast('正在读取课表…');
-    const html = await requestText(BASE + INDEX_PATH, { credentials: 'same-origin' });
-    const doc = new DOMParser().parseFromString(html, 'text/html');
-    const got = collect(doc);
+    const got = await collectSemesterOptions();
     if (!got.y.length || !got.t.length) throw new Error('未找到学年/学期下拉框，请确认已登录教务系统');
 
     // 学年 × 学期组合
     const combos = [];
     const labels = [];
-    got.y.forEach(function (a) {
-      got.t.forEach(function (b) {
+    for (let yi = 0; yi < got.y.length; yi++) {
+      const a = got.y[yi];
+      for (let ti = 0; ti < got.t.length; ti++) {
+        const b = got.t[ti];
         combos.push({ xnm: a.v, xqm: b.v });
         labels.push(a.t + ' ' + b.t);
-      });
-    });
+      }
+    }
     const def = defaultComboIndex(got.y, got.t);
 
     const pick = await select('选择学年学期', labels, def);
