@@ -8,7 +8,7 @@
   "category": "school",
   "webLogin": {
     "entry": "https://ehall.hniu.cn/",
-    "guide": "登录网上办事服务大厅，打开教务系统，确认进入教务后点击验证。若提示账户异常请停止并联系学校管理员。"
+    "guide": "登录网上办事服务大厅，打开教务系统，确认进入教务后点击「导入」。若提示账户异常请停止并联系学校管理员。"
   },
   "fields": [
     {
@@ -34,7 +34,7 @@
     "tableCells": "fn(h) { let grids = filter(htmlGrids(h), fn(g) { g['id'] == 'timetable' }); len(grids) == 1 ? grids[0]['cells'] : [] }",
     "dayCols": "fn(h) { let cells = tableCells(h); let heads = filter(cells, fn(c) { c['row'] == 0 && regexFirst(trim(c['text']), '^(?:星期|周)([一二三四五六日天])$', 1) != '' }); map(heads, fn(c) { {col:c['col'], day:indexOf('一二三四五六日', replace(regexFirst(trim(c['text']), '^(?:星期|周)([一二三四五六日天])$', 1), '天', '日')) + 1} }) }",
     "termEcho": "fn(h) { let sel = regexFirst(h, \"(?is)<select\\\\b(?=[^>]*\\\\b(?:id|name)\\\\s*=\\\\s*(?:\\\"xnxq01id\\\"|'xnxq01id'|xnxq01id(?=\\\\s|>)))[^>]*>[\\\\s\\\\S]*?</select>\", 0); let opts = regexAll(sel, '(?is)<option\\\\b(?=[^>]*\\\\sselected(?:\\\\s|=|>))[^>]*>', 0); len(opts) == 1 ? regexFirst(opts[0], '(?i)\\\\bvalue\\\\s*=\\\\s*[\"\\']?([0-9]{4}-[0-9]{4}-[12])(?:[\"\\']|\\\\s|>)', 1) : '' }",
-    "blocks": "fn(c) { let hidden = regexAll(c['html'], \"(?is)<div\\\\b(?=[^>]*\\\\bclass\\\\s*=\\\\s*[\\\"'][^\\\"']*\\\\bkbcontent\\\\b[^\\\"']*[\\\"'])(?=[^>]*\\\\bstyle\\\\s*=\\\\s*[\\\"'][^\\\"']*display\\\\s*:\\\\s*none)[^>]*>([\\\\s\\\\S]*?)</div>\", 1); flatMap(hidden, fn(h) { filter(split(regexReplace(h, '-{21,}', '@@HNIU_SPLIT@@'), '@@HNIU_SPLIT@@'), fn(b) { trim(stripTags(b)) != '' }) }) }",
+    "blocks": "fn(c) { let hidden = regexAll(c['html'], \"(?is)<div\\\\b(?=[^>]*\\\\bclass\\\\s*=\\\\s*[\\\"'][^\\\"']*\\\\bkbcontent\\\\b[^\\\"']*[\\\"'])(?=[^>]*\\\\bstyle\\\\s*=\\\\s*[\\\"'][^\\\"']*display\\\\s*:\\\\s*none)[^>]*>([\\\\s\\\\S]*?)</div>\", 1); flatMap(hidden, fn(h) { filter(split(regexReplace(h, '-{5,}', '@@HNIU_SPLIT@@'), '@@HNIU_SPLIT@@'), fn(b) { trim(stripTags(b)) != '' }) }) }",
     "rawBlocks": "fn(h) { let cells = dataCells(h); let cols = dayCols(h); flatMap(filter(cells, fn(c) { c['row'] > 0 && len(filter(cols, fn(d) { d['col'] == c['col'] })) == 1 }), fn(c) { let day = filter(cols, fn(d) { d['col'] == c['col'] })[0]['day']; map(blocks(c), fn(b) { {day:day,block:b} }) }) }",
     "parseBlock": "fn(b) { let h = regexReplace(b['block'], '(?is)^(?:\\\\s|&nbsp;|<br\\\\s*/?>)+', ''); let name = trim(stripTags(regexFirst(h, '(?is)^([\\\\s\\\\S]*?)(?:<br\\\\s*/?>|<font\\\\b)', 1))); let teacher = trim(stripTags(regexFirst(h, \"(?is)<font[^>]*title\\\\s*=\\\\s*[\\\"']教师[\\\"'][^>]*>([\\\\s\\\\S]*?)</font>\", 1))); let room = trim(stripTags(regexFirst(h, \"(?is)<font[^>]*title\\\\s*=\\\\s*[\\\"']教室[\\\"'][^>]*>([\\\\s\\\\S]*?)</font>\", 1))); let raw = trim(stripTags(regexFirst(h, \"(?is)<font[^>]*title\\\\s*=\\\\s*[\\\"']周次\\\\(节次\\\\)[\\\"'][^>]*>([\\\\s\\\\S]*?)</font>\", 1))); let weekText = regexFirst(raw, '^(.+?)\\\\s*\\\\[', 1); let nums = map(regexAll(regexFirst(raw, '\\\\[([0-9\\\\-]+)节\\\\]', 1), '[0-9]+', 0), fn(n) { int(n) }); let validSections = len(nums) > 0 && nums[0] >= 1 && nums[len(nums)-1] <= 12 && nums == range(nums[0], nums[len(nums)-1]+1); let weeks = weekRanges(weekText); let validWeeks = len(weeks) > 0 && len(filter(weeks, fn(w) { w < 1 || w > 20 })) == 0; name != '' && validSections && validWeeks ? {name:name,teacher:teacher,room:room,day:b['day'],start:nums[0],end:nums[len(nums)-1],weeks:weeks} : null }",
     "parsedRows": "fn(h) { filter(map(rawBlocks(h), fn(b) { parseBlock(b) }), fn(r) { r != null }) }",
