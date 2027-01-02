@@ -1,0 +1,11 @@
+{
+  "format": 1,
+  "id": "credit-rejected",
+  "capability": "credits",
+  "stage": "check",
+  "input": {
+    "body": "<html>登录失效</html>",
+    "httpStatus": 200
+  },
+  "expect": false
+}

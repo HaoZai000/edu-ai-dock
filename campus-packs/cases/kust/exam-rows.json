@@ -1,0 +1,31 @@
+{
+  "format": 1,
+  "id": "exam-rows",
+  "capability": "exams",
+  "stage": "rows",
+  "input": {
+    "body": "<table id=\"exams\"><thead><tr><th>课程名称</th><th>日期时间</th><th>考场</th><th>座位号</th><th>楼宇</th><th>校区</th></tr></thead><tbody><tr><td>虚构考试甲</td><td>2032-04-05 08:00~10:00</td><td>示例101</td><td>77</td><td>教学楼X</td><td>示例校区</td></tr><tr><td>未排课程</td><td>待安排</td><td></td><td></td><td></td><td></td></tr></tbody></table>",
+    "httpStatus": 200
+  },
+  "expect": {
+    "count": 2,
+    "items": [
+      {
+        "title": "虚构考试甲",
+        "fields": {
+          "time": "2032-04-05 08:00-10:00",
+          "location": "示例101",
+          "seat": "77",
+          "building": "教学楼X",
+          "campus": "示例校区"
+        }
+      },
+      {
+        "title": "未排课程",
+        "fields": {
+          "note": "待安排"
+        }
+      }
+    ]
+  }
+}

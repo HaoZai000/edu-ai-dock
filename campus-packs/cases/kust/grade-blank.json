@@ -1,0 +1,11 @@
+{
+  "format": 1,
+  "id": "grade-blank",
+  "capability": "grades",
+  "stage": "check",
+  "input": {
+    "body": "<html><h3>2031-2032-1</h3><div><table class=\"student-grade-table table\"><thead><tr><th>课程名称</th><th>课程代码</th><th>课程类别一</th><th>课程类别二</th><th>教学班代码</th><th>成绩</th><th>学分</th><th>绩点</th><th>学分绩点</th><th>修读性质</th><th>备注</th></tr></thead><tbody></tbody></table></div></html>",
+    "httpStatus": 200
+  },
+  "expect": true
+}

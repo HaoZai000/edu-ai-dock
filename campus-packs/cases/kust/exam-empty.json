@@ -1,0 +1,11 @@
+{
+  "format": 1,
+  "id": "exam-empty",
+  "capability": "exams",
+  "stage": "check",
+  "input": {
+    "body": "<table id=\"exams\"><thead><tr><th>课程名称</th><th>日期时间</th><th>考场</th><th>座位号</th><th>楼宇</th><th>校区</th></tr></thead><tbody></tbody></table>",
+    "httpStatus": 200
+  },
+  "expect": true
+}
