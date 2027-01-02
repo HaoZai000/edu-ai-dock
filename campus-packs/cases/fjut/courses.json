@@ -46,6 +46,17 @@
           "xqj": "9",
           "jcs": "5-6",
           "zcd": "5周"
+        },
+        {
+          "kcmc": "示例课程丙",
+          "kch": "SYN003",
+          "jxbmc": "示例03班",
+          "xm": "示例教师丙",
+          "cdmc": "示例楼303",
+          "xqmc": "东校区",
+          "xqj": "4",
+          "jcs": "第5节",
+          "zcd": "第3周"
         }
       ],
       "sjkList": [
@@ -60,7 +71,7 @@
     "maxSections": 12
   },
   "expect": {
-    "count": 2,
+    "count": 3,
     "items": [
       {
         "name": "示例课程甲",
@@ -68,16 +79,46 @@
         "teacher": "示例教师甲",
         "room": "示例楼101",
         "note": "东校区",
-        "sections": [1, 2],
+        "sections": [
+          1,
+          2
+        ],
         "day": 2,
-        "weeks": [1, 2, 3, 7, 14]
+        "weeks": [
+          1,
+          2,
+          3,
+          7,
+          14
+        ]
       },
       {
         "name": "示例课程乙",
         "code": "SYN002",
-        "sections": [9, 10],
+        "sections": [
+          9,
+          10
+        ],
         "day": 7,
-        "weeks": [2, 4]
+        "weeks": [
+          2,
+          4
+        ]
+      },
+      {
+        "name": "示例课程丙",
+        "code": "SYN003",
+        "teacher": "示例教师丙",
+        "room": "示例楼303",
+        "note": "东校区",
+        "sections": [
+          5,
+          5
+        ],
+        "day": 4,
+        "weeks": [
+          3
+        ]
       }
     ]
   }
