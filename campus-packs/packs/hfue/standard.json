@@ -28,7 +28,7 @@
     "year": "str(academicTerm(today())['year'])",
     "termNo": "academicTerm(today())['number'] == 1 ? '3' : '12'",
     "termName": "xnmValue + '-' + xqmValue",
-    "jwBase": "let u = trim(baseUrl); let i = indexOf(u, '/xtgl'); let j = indexOf(u, '/kbcx'); let k = i > 0 ? i : (j > 0 ? j : -1); k > 0 ? substring(u, 0, k + 1) : regexReplace(u, '/+$', '') + '/'",
+    "jwBase": "let u = trim(baseUrl); let m = regexFirst(u, '^https?://[^/]+/http/[^/]+/', 0); let i = indexOf(u, '/xtgl'); let j = indexOf(u, '/kbcx'); let k = i > 0 ? i : (j > 0 ? j : -1); len(m) > 0 ? m : (k > 0 ? substring(u, 0, k + 1) : regexReplace(u, '/+$', '') + '/')",
     "numOrZero": "fn(v) { let t = trim(str(v)); let p = indexOf(t, '.'); let u = p >= 0 ? substring(t, 0, p) : t; len(regexFirst(u, '^[0-9]+$', 0)) > 0 ? int(u) : 0 }",
     "isArray": "fn(v) { v == [] || (v != null && v != str(v) && substring(trim(str(v)), 0, 1) == '[') }",
     "hasRows": "fn(obj, key) { obj != null && obj != str(obj) && substring(trim(str(obj)), 0, 1) == '{' && isArray(obj[key]) }",
