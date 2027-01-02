@@ -18,10 +18,10 @@
       {
         "title": "示例公寓1栋-101房间",
         "fields": {
-          "balance": "12.30",
           "usage": "1.5",
           "price": "0.57",
-          "meter": "DEMO-METER-01"
+          "meter": "DEMO-METER-01",
+          "balance": "12.30"
         }
       }
     ]
