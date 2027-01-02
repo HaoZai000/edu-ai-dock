@@ -81,7 +81,7 @@
       "id": "zfsoft",
       "name": "正方教务（jwglxt 网页版）",
       "description": "正方新版教务（jwglxt）通用适配：登录教务网页后复制完整 Cookie 填入，自动推断当前学年学期并按校历同步课表，查询全学期成绩与考试安排。",
-      "version": "1.0.6",
+      "version": "1.0.7",
       "maintainer": "NexioSchedule",
       "category": "tool",
       "capabilities": [
