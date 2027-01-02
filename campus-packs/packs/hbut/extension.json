@@ -1,7 +1,7 @@
 {
   "protocol_version": 2,
   "id": "hbut",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "authProfiles": {
     "academic": {
       "mode": "standard",
@@ -385,13 +385,13 @@
       "check": "let b = body != null && body != str(body) && substring(trim(str(body)), 0, 1) == '{' ? body : toMap([]); str(b['code_']) == '0' && hbutVal(hbutRaw, 'result') == '0'",
       "message": "hbutTxt(hbutRaw, 'message')",
       "error": "电费查询失败：请先在微信「i湖工」的智能水电里绑定宿舍房间后再查询。",
-      "rows": "let raw = hbutRaw; let room = hbutTxt(raw, 'roomfullname'); let parts = split(raw, '\"accode\":'); flatMap(range(1, len(parts)), fn(i) { let c = parts[i]; regexFirst(trim(str(c)), '^\"?51101\\\\b', 0) != '' ? [toMap([['room', room], ['balance', hbutVal(c, 'odd')], ['price', regexFirst(c, '\"price\"\\\\s*:\\\\s*\"?([0-9.]+)', 1)], ['usage', hbutVal(c, 'todayuse')], ['meter', hbutTxt(c, 'blunum')]])] : [] })",
+      "rows": "let raw = hbutRaw; let room = hbutTxt(raw, 'roomfullname'); let parts = split(raw, '\"accode\":'); flatMap(range(1, len(parts)), fn(i) { let c = parts[i]; regexFirst(trim(str(c)), '^\"?51101\\\\b', 0) != '' ? [toMap([['room', room], ['remaining', hbutVal(c, 'odd')], ['price', regexFirst(c, '\"price\"\\\\s*:\\\\s*\"?([0-9.]+)', 1)], ['usage', hbutVal(c, 'todayuse')], ['meter', hbutTxt(c, 'blunum')]])] : [] })",
       "rowTitle": "row['room']",
       "columns": [
         {
           "key": "balance",
-          "label": "余额（元）",
-          "expr": "row['balance']"
+          "label": "剩余电量（kWh）",
+          "expr": "row['remaining']"
         },
         {
           "label": "电价（元/度）",
@@ -400,7 +400,7 @@
         },
         {
           "key": "usage",
-          "label": "今日用量（kWh）",
+          "label": "今日用电（kWh）",
           "expr": "row['usage']"
         },
         {
