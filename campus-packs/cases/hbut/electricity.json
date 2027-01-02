@@ -21,7 +21,8 @@
           "usage": "1.5",
           "price": "0.57",
           "meter": "DEMO-METER-01",
-          "balance": "12.30"
+          "balance": "12.30",
+          "unit": "kWh"
         }
       }
     ]

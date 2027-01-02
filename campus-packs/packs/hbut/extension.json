@@ -407,6 +407,11 @@
           "label": "表号",
           "expr": "row['meter']",
           "key": "meter"
+        },
+        {
+          "key": "unit",
+          "label": "单位",
+          "expr": "'kWh'"
         }
       ]
     }
