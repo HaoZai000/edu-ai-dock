@@ -1414,6 +1414,29 @@
       "path": "packs/dlpu_ysxx/standard.json"
     },
     {
+      "id": "fjut",
+      "name": "福建理工大学教务",
+      "description": "福建理工大学正方教务（教学综合信息服务平台）：使用学号与统一身份认证密码经学校 WebVPN 自动登录，自动推断当前学年学期并按校历同步课表，支持全学期成绩与考试安排查询。公网与校园网均可用。",
+      "version": "1.0.0",
+      "maintainer": "ranhou2",
+      "category": "school",
+      "capabilities": [
+        {
+          "id": "timetable",
+          "title": "学期课表"
+        },
+        {
+          "id": "grades",
+          "title": "成绩查询"
+        },
+        {
+          "id": "exams",
+          "title": "考试安排"
+        }
+      ],
+      "path": "packs/fjut/standard.json"
+    },
+    {
       "id": "gdpi",
       "name": "广东理工职业学院",
       "description": "广东理工职业学院正方新版教务（jwgl.gdpi.edu.cn）。学校已关闭教务本地密码登录：请在服务大厅用学号密码登录，进入「理工教务管理系统 → 进入服务」后，复制教务页面的完整 Cookie 填入；自动同步当前学期课表，并查询考试安排。",

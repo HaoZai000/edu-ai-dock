@@ -1,0 +1,61 @@
+{
+  "format": 1,
+  "id": "grades",
+  "capability": "grades",
+  "stage": "rows",
+  "input": {
+    "httpStatus": 200,
+    "body": {
+      "totalResult": 2,
+      "items": [
+        {
+          "kcmc": "示例课程丙",
+          "kch": "SYN101",
+          "cj": "90",
+          "jd": "4.0",
+          "xf": "3.0",
+          "xnmmc": "2025-2026",
+          "xqmmc": "1",
+          "kcxzmc": "公共基础必修课",
+          "kclbmc": "必修课"
+        },
+        {
+          "kcmc": "示例课程丁",
+          "kch": "SYN102",
+          "cj": "合格",
+          "jd": "",
+          "xf": "2.0",
+          "xnmmc": "2025-2026",
+          "xqmmc": "2",
+          "kcxzmc": "专业选修课",
+          "kclbmc": "选修课"
+        }
+      ]
+    }
+  },
+  "expect": {
+    "count": 2,
+    "items": [
+      {
+        "title": "示例课程丙",
+        "fields": {
+          "score": "90",
+          "credits": "3.0",
+          "term": "2025-2026-1",
+          "type": "公共基础必修课",
+          "category": "必修课"
+        }
+      },
+      {
+        "title": "示例课程丁",
+        "fields": {
+          "score": "合格",
+          "credits": "2.0",
+          "term": "2025-2026-2",
+          "type": "专业选修课",
+          "category": "选修课"
+        }
+      }
+    ]
+  }
+}

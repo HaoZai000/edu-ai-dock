@@ -1,0 +1,13 @@
+{
+  "format": 1,
+  "id": "grades-rejected",
+  "capability": "grades",
+  "stage": "check",
+  "input": {
+    "httpStatus": 200,
+    "body": {
+      "items": null
+    }
+  },
+  "expect": false
+}
