@@ -1604,8 +1604,8 @@
     {
       "id": "hniu",
       "name": "湖南信息职业技术学院",
-      "description": "办事大厅手动认证后进入教务系统，同步学期课表（需支持 webLogin 的客户端）。",
-      "version": "1.0.2",
+      "description": "湖南信息职业技术学院：通过学校办事大厅完成网页登录后进入教务系统，同步当前学期课表。",
+      "version": "1.0.0",
       "maintainer": "LiYH2008",
       "category": "school",
       "capabilities": [
