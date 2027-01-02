@@ -1,0 +1,84 @@
+{
+  "format": 1,
+  "id": "courses",
+  "capability": "timetable",
+  "stage": "rows",
+  "input": {
+    "httpStatus": 200,
+    "body": {
+      "kbList": [
+        {
+          "kcmc": "示例课程甲",
+          "kch": "SYN001",
+          "jxbmc": "示例01班",
+          "xm": "示例教师甲",
+          "cdmc": "示例楼101",
+          "xqmc": "东校区",
+          "xqj": "2",
+          "jcs": "1-2",
+          "zcd": "1-3周,6-8周(单),14周"
+        },
+        {
+          "kcmc": "示例课程乙",
+          "kch": "SYN002",
+          "jxbmc": "示例02班",
+          "xm": "示例教师乙",
+          "cdmc": "示例楼202",
+          "xqmc": "西校区",
+          "xqj": "7",
+          "jcs": "9-10",
+          "zcd": "1-4周(双)"
+        },
+        {
+          "kcmc": "节次坏行应过滤",
+          "xqj": "3",
+          "jcs": "abc",
+          "zcd": "1-2周"
+        },
+        {
+          "kcmc": "周次坏行应过滤",
+          "xqj": "4",
+          "jcs": "3-4",
+          "zcd": "无效周段"
+        },
+        {
+          "kcmc": "星期超界应过滤",
+          "xqj": "9",
+          "jcs": "5-6",
+          "zcd": "5周"
+        }
+      ],
+      "sjkList": [
+        {
+          "kcmc": "实践环节不应混入课表",
+          "zcd": "9-11周"
+        }
+      ]
+    }
+  },
+  "context": {
+    "maxSections": 12
+  },
+  "expect": {
+    "count": 2,
+    "items": [
+      {
+        "name": "示例课程甲",
+        "code": "SYN001",
+        "teacher": "示例教师甲",
+        "room": "示例楼101",
+        "note": "东校区",
+        "sections": [1, 2],
+        "day": 2,
+        "weeks": [1, 2, 3, 7, 14]
+      },
+      {
+        "name": "示例课程乙",
+        "code": "SYN002",
+        "sections": [9, 10],
+        "day": 7,
+        "weeks": [2, 4]
+      }
+    ]
+  }
+}

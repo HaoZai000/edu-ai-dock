@@ -1,0 +1,53 @@
+{
+  "format": 1,
+  "id": "exams",
+  "capability": "exams",
+  "stage": "rows",
+  "input": {
+    "httpStatus": 200,
+    "body": {
+      "totalResult": 2,
+      "items": [
+        {
+          "kcmc": "示例课程戊",
+          "kssj": "第19周周5(2027-01-15) 09:00-11:00",
+          "cdmc": "示例楼301",
+          "cdxqmc": "南校区",
+          "zwh": "15",
+          "ksmc": "2026-2027-1示例考试",
+          "ksfs": "笔试"
+        },
+        {
+          "kcmc": "示例课程己",
+          "kssj": "未安排",
+          "cdmc": "",
+          "zwh": "",
+          "ksmc": "2026-2027-1示例考查",
+          "ksfs": "机试"
+        }
+      ]
+    }
+  },
+  "expect": {
+    "count": 2,
+    "items": [
+      {
+        "title": "示例课程戊",
+        "fields": {
+          "time": "2027-01-15 09:00-11:00",
+          "location": "示例楼301（南校区）",
+          "seat": "15",
+          "examName": "2026-2027-1示例考试",
+          "note": "笔试"
+        }
+      },
+      {
+        "title": "示例课程己",
+        "fields": {
+          "examName": "2026-2027-1示例考查",
+          "note": "机试"
+        }
+      }
+    ]
+  }
+}

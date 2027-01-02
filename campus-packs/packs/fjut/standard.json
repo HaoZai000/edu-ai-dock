@@ -1,0 +1,492 @@
+{
+  "protocol_version": 2,
+  "id": "fjut",
+  "name": "福建理工大学教务",
+  "description": "福建理工大学正方教务（教学综合信息服务平台）：使用学号与统一身份认证密码经学校 WebVPN 自动登录，自动推断当前学年学期并按校历同步课表，支持全学期成绩与考试安排查询。公网与校园网均可用。",
+  "version": "1.0.0",
+  "maintainer": "ranhou2",
+  "category": "school",
+  "fields": [
+    {
+      "key": "username",
+      "label": "学号",
+      "kind": "text",
+      "required": true
+    },
+    {
+      "key": "password",
+      "label": "统一身份认证密码",
+      "kind": "secret",
+      "required": true
+    },
+    {
+      "key": "baseUrl",
+      "label": "教务地址（WebVPN）",
+      "kind": "url",
+      "required": true,
+      "default": "https://jwxt-443.webvpn.fjut.edu.cn/jwglxt",
+      "group": "教务设置"
+    }
+  ],
+  "defs": {
+    "site": "regexReplace(trim(baseUrl), '/+$', '')",
+    "jwOrigin": "let u = site; let i = indexOf(u, '://'); let rest = substring(u, i + 3); let s = indexOf(rest, '/'); s > 0 ? substring(u, 0, i + 3 + s) : u",
+    "vpnOrigin": "'https://webvpn.fjut.edu.cn'",
+    "casOrigin": "'https://nids-443.webvpn.fjut.edu.cn'",
+    "casLoginUrl": "casOrigin + '/authserver/login'",
+    "aesChars": "'ABCDEFGHJKMNPQRSTWXYZabcdefhijkmnprstwxyz2345678'",
+    "inputTag": "fn(html, name) { regexFirst(html, '<input[^>]*' + name + '[^>]*>', 0) }",
+    "inputValue": "fn(tag) { let t = str(tag); let a = regexFirst(t, 'value=\"([^\"]*)\"', 1); let b = regexFirst(t, \"value='([^']*)'\", 1); len(a) > 0 ? a : b }",
+    "xnmValue": "str(academicTerm(today())['year'])",
+    "xqmValue": "substring(today(), 5, 7) == '07' ? '16' : (academicTerm(today())['number'] == 1 ? '3' : '12')",
+    "termNoText": "xqmValue == '3' ? '1' : (xqmValue == '12' ? '2' : (xqmValue == '16' ? '3' : xqmValue))",
+    "termLabel": "xnmValue + '-' + str(int(xnmValue) + 1) + '-' + termNoText",
+    "fallbackTerms": "flatMap(xqmOptions, fn(q) { trim(str(q)) == xqmValue || trim(str(q)) == '' ? [] : [{'xnmValue': xnmValue, 'xqmValue': trim(str(q))}] })",
+    "examTime": "fn(raw) { let s = trim(str(raw)); let d = regexFirst(s, '(\\\\d{4}-\\\\d{2}-\\\\d{2})', 1); let t = regexFirst(s, '(\\\\d{2}:\\\\d{2}-\\\\d{2}:\\\\d{2})', 1); len(d) > 0 && len(t) > 0 ? d + ' ' + t : '' }"
+  },
+  "login": {
+    "attempts": 1,
+    "sessionTtlMinutes": 30,
+    "steps": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "vpnOrigin + '/users/sign_in'",
+          "raw": true,
+          "acceptHttpError": true,
+          "headers": {
+            "Accept": "'text/html'"
+          }
+        },
+        "check": "len(inputValue(inputTag(body, 'authenticity_token'))) > 0",
+        "error": "WebVPN 登录页加载失败，请检查网络后重试",
+        "outputs": [
+          [
+            "vpnToken",
+            "inputValue(inputTag(body, 'authenticity_token'))"
+          ]
+        ]
+      },
+      {
+        "request": {
+          "method": "POST",
+          "url": "vpnOrigin + '/users/sign_in'",
+          "contentType": "application/x-www-form-urlencoded",
+          "raw": true,
+          "manualRedirect": true,
+          "acceptHttpError": true,
+          "headers": {
+            "Origin": "vpnOrigin",
+            "Referer": "vpnOrigin + '/users/sign_in'"
+          },
+          "body": [
+            [
+              "utf8",
+              "'✓'"
+            ],
+            [
+              "authenticity_token",
+              "vpnToken"
+            ],
+            [
+              "user[login]",
+              "username"
+            ],
+            [
+              "user[password]",
+              "password"
+            ],
+            [
+              "user[dymatice_code]",
+              "'unknown'"
+            ],
+            [
+              "user[otp_with_capcha]",
+              "'false'"
+            ],
+            [
+              "commit",
+              "'登录 Login'"
+            ]
+          ]
+        },
+        "check": "!contains(body, 'name=\"user[login]\"') && !contains(body, 'id=\"user_login\"')",
+        "error": "WebVPN 登录未成功：请核对学号与统一身份认证密码是否正确"
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "casLoginUrl",
+          "raw": true,
+          "manualRedirect": true,
+          "acceptHttpError": true,
+          "headers": {
+            "Accept": "'text/html'"
+          }
+        },
+        "check": "len(inputValue(inputTag(body, 'pwdEncryptSalt'))) > 0",
+        "error": "WebVPN 内统一身份认证页面加载失败，请稍后重试",
+        "outputs": [
+          [
+            "casSalt",
+            "inputValue(inputTag(body, 'pwdEncryptSalt'))"
+          ],
+          [
+            "casExec",
+            "let e = inputValue(inputTag(body, 'execution')); len(e) > 0 ? e : 'e1s1'"
+          ]
+        ]
+      },
+      {
+        "request": {
+          "method": "POST",
+          "url": "casLoginUrl",
+          "contentType": "application/x-www-form-urlencoded",
+          "raw": true,
+          "manualRedirect": true,
+          "acceptHttpError": true,
+          "headers": {
+            "Origin": "casOrigin",
+            "Referer": "casLoginUrl"
+          },
+          "vars": [
+            [
+              "encPwd",
+              "aesCbcEncrypt(randomString(aesChars, 64) + password, casSalt, randomString(aesChars, 16))"
+            ]
+          ],
+          "body": [
+            [
+              "_eventId",
+              "'submit'"
+            ],
+            [
+              "username",
+              "username"
+            ],
+            [
+              "password",
+              "encPwd"
+            ],
+            [
+              "captcha",
+              "''"
+            ],
+            [
+              "cllt",
+              "'userNameLogin'"
+            ],
+            [
+              "dllt",
+              "'generalLogin'"
+            ],
+            [
+              "lt",
+              "''"
+            ],
+            [
+              "execution",
+              "casExec"
+            ]
+          ]
+        },
+        "check": "!contains(body, 'id=\"passwordText\"') && !contains(body, 'name=\"passwordText\"')",
+        "error": "统一身份认证登录未成功：请确认使用的是学校统一身份认证密码且账号未锁定"
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "jwOrigin + '/sso/jziotlogin'",
+          "raw": true,
+          "manualRedirect": true,
+          "acceptHttpError": true,
+          "headers": {
+            "Accept": "'text/html'"
+          }
+        },
+        "check": "contains(finalUrl, 'index_initMenu') || contains(body, 'index_initMenu')"
+      }
+    ],
+    "success": "contains(finalUrl, 'index_initMenu') || contains(body, 'index_initMenu')",
+    "error": "统一身份认证或教务登录未成功：请核对学号与密码是否正确，或稍后重试",
+    "stop": "contains(body, '账号已锁定') || contains(body, '用户已锁定') || contains(body, 'accountLocked')",
+    "sessionExpired": "httpStatus == 401 || contains(finalUrl, 'login_slogin') || contains(finalUrl, '/authserver/login') || contains(finalUrl, '/users/sign_in') || contains(body, 'name=\"user[login]\"') || contains(body, 'id=\"pwdEncryptSalt\"')"
+  },
+  "prepare": [
+    {
+      "request": {
+        "method": "GET",
+        "url": "site + '/kbcx/xskbcx_cxXskbcxIndex.html?gnmkdm=N2151'",
+        "raw": true,
+        "acceptHttpError": true,
+        "headers": {
+          "Accept": "'text/html'"
+        }
+      },
+      "check": "len(htmlOptionValues(body, 'xqm')) > 0",
+      "error": "教务课表页面加载失败：登录状态可能已失效，请重试",
+      "outputs": [
+        [
+          "xqmOptions",
+          "htmlOptionValues(body, 'xqm')"
+        ]
+      ]
+    },
+    {
+      "request": {
+        "method": "POST",
+        "url": "site + '/kbcx/xskbcxZccx_cxZcByXnxq.html?gnmkdm=N2154'",
+        "contentType": "application/x-www-form-urlencoded",
+        "acceptHttpError": true,
+        "headers": {
+          "X-Requested-With": "'XMLHttpRequest'",
+          "Referer": "site + '/kbcx/xskbcx_cxXskbcxIndex.html?gnmkdm=N2151'"
+        },
+        "body": [
+          [
+            "xnm",
+            "xnmValue"
+          ],
+          [
+            "xqm",
+            "xqmValue"
+          ]
+        ]
+      },
+      "outputs": [
+        [
+          "semesterStartDate",
+          "let list = largestRows(body); let hit = filter(list, fn(x) { str(pick(x, ['zs'])) == '1' }); let first = len(hit) > 0 ? hit[0] : (len(list) > 0 ? list[0] : toMap([])); let d1 = regexFirst(str(pick(first, ['zcrq'])), '(\\d{4}-\\d{2}-\\d{2})', 1); let d2 = regexFirst(str(pick(first, ['rq'])), '(\\d{4}-\\d{2}-\\d{2})', 1); let v = len(d1) > 0 ? d1 : d2; len(v) > 0 ? v : (xqmValue == '3' ? (xnmValue + '-09-01') : (str(int(xnmValue) + 1) + '-02-20'))"
+        ],
+        [
+          "weekCount",
+          "let n = len(largestRows(body)); n >= 1 && n <= 30 ? n : 20"
+        ]
+      ]
+    }
+  ],
+  "capabilities": [
+    {
+      "id": "timetable",
+      "kind": "timetable",
+      "title": "学期课表",
+      "action": "同步学期课表",
+      "request": {
+        "method": "POST",
+        "url": "site + '/kbcx/xskbcx_cxXsgrkb.html?gnmkdm=N2151&su=' + username",
+        "contentType": "application/x-www-form-urlencoded",
+        "acceptHttpError": true,
+        "headers": {
+          "X-Requested-With": "'XMLHttpRequest'",
+          "Accept": "'application/json, text/javascript, */*; q=0.01'",
+          "Referer": "site + '/kbcx/xskbcx_cxXskbcxIndex.html?gnmkdm=N2151'"
+        },
+        "body": [
+          [
+            "xnm",
+            "xnmValue"
+          ],
+          [
+            "xqm",
+            "xqmValue"
+          ],
+          [
+            "kzlx",
+            "'ck'"
+          ],
+          [
+            "xsdm",
+            "''"
+          ]
+        ]
+      },
+      "once": true,
+      "probe": false,
+      "mergeAdjacent": false,
+      "check": "str(pick(body, ['kbList'])) != ''",
+      "error": "课表返回异常：登录状态可能已失效或本学期暂无数据",
+      "totalWeeks": "weekCount",
+      "term": "termLabel",
+      "maxSections": "12",
+      "startDate": "trim(str(semesterStartDate))",
+      "rows": "let list = body['kbList']; filter(list != null ? list : [], fn(r) { let sd = sections(str(pick(r, ['jcs'])), ''); let wk = weekRanges(pick(r, ['zcd'])); let d = str(pick(r, ['xqj'])); len(trim(str(pick(r, ['kcmc'])))) > 0 && regexFirst(d, '^[1-7]$', 0) != '' && sd != null && sd[0] >= 1 && sd[1] <= maxSections && len(wk) > 0 })",
+      "row": {
+        "name": "trim(str(pick(row, ['kcmc'])))",
+        "code": "trim(str(pick(row, ['kch'])))",
+        "group": "trim(str(pick(row, ['jxbmc'])))",
+        "teacher": "trim(str(pick(row, ['xm'])))",
+        "room": "trim(str(pick(row, ['cdmc'])))",
+        "note": "trim(str(pick(row, ['xqmc'])))",
+        "sections": "sections(str(pick(row, ['jcs'])), '')",
+        "day": "int(pick(row, ['xqj']))",
+        "weeks": "weekRanges(pick(row, ['zcd']))"
+      },
+      "fallback": {
+        "candidates": "fallbackTerms",
+        "maxTries": 4
+      }
+    },
+    {
+      "id": "grades",
+      "kind": "records",
+      "title": "成绩查询",
+      "action": "查询成绩",
+      "request": {
+        "method": "POST",
+        "url": "site + '/cjcx/cjcx_cxDgXscj.html?doType=query&gnmkdm=N305005'",
+        "contentType": "application/x-www-form-urlencoded",
+        "acceptHttpError": true,
+        "headers": {
+          "X-Requested-With": "'XMLHttpRequest'",
+          "Accept": "'application/json, text/javascript, */*; q=0.01'",
+          "Referer": "site + '/cjcx/cjcx_cxXsgrcj.html?doType=query&gnmkdm=N305005'"
+        },
+        "body": [
+          [
+            "xnm",
+            "''"
+          ],
+          [
+            "xqm",
+            "''"
+          ],
+          [
+            "queryModel.showCount",
+            "str(pageSize)"
+          ],
+          [
+            "queryModel.currentPage",
+            "str(page)"
+          ],
+          [
+            "queryModel.sortName",
+            "''"
+          ],
+          [
+            "queryModel.sortOrder",
+            "'asc'"
+          ]
+        ]
+      },
+      "check": "str(pick(body, ['items'])) != ''",
+      "error": "成绩查询未成功：登录状态可能已失效，请稍后重试",
+      "rows": "let list = body['items']; list != null ? list : []",
+      "rowTitle": "pick(row, ['kcmc', 'kch'])",
+      "columns": [
+        {
+          "label": "成绩",
+          "expr": "pick(row, ['cj', 'bfzcj'])",
+          "key": "score"
+        },
+        {
+          "label": "绩点",
+          "expr": "pick(row, ['jd'])"
+        },
+        {
+          "label": "学分",
+          "expr": "pick(row, ['xf'])",
+          "key": "credits"
+        },
+        {
+          "label": "学期",
+          "expr": "let xn = trim(str(pick(row, ['xnmmc', 'xnm']))); let xq = trim(str(pick(row, ['xqmmc']))); len(xq) > 0 ? (xn + '-' + xq) : xn",
+          "key": "term"
+        },
+        {
+          "label": "课程性质",
+          "expr": "pick(row, ['kcxzmc'])",
+          "key": "type"
+        },
+        {
+          "label": "课程类别",
+          "expr": "pick(row, ['kclbmc'])",
+          "key": "category"
+        }
+      ],
+      "pagination": {
+        "size": 100,
+        "total": "let t = trim(str(pick(body, ['totalResult', 'totalCount']))); len(regexFirst(t, '^[0-9]+$', 0)) > 0 ? int(t) : 0",
+        "maxPages": 20
+      }
+    },
+    {
+      "id": "exams",
+      "kind": "records",
+      "title": "考试安排",
+      "action": "查询考试安排",
+      "request": {
+        "method": "POST",
+        "url": "site + '/kwgl/kscx_cxXsksxxIndex.html?doType=query&gnmkdm=N358105'",
+        "contentType": "application/x-www-form-urlencoded",
+        "acceptHttpError": true,
+        "headers": {
+          "X-Requested-With": "'XMLHttpRequest'",
+          "Accept": "'application/json, text/javascript, */*; q=0.01'",
+          "Referer": "site + '/kwgl/kscx_cxXsksxxIndex.html?gnmkdm=N358105'"
+        },
+        "body": [
+          [
+            "xnm",
+            "xnmValue"
+          ],
+          [
+            "xqm",
+            "xqmValue"
+          ],
+          [
+            "queryModel.showCount",
+            "str(pageSize)"
+          ],
+          [
+            "queryModel.currentPage",
+            "str(page)"
+          ],
+          [
+            "queryModel.sortName",
+            "''"
+          ],
+          [
+            "queryModel.sortOrder",
+            "'asc'"
+          ]
+        ]
+      },
+      "check": "str(pick(body, ['items'])) != ''",
+      "error": "考试安排查询未成功：登录状态可能已失效，请稍后重试",
+      "rows": "let list = body['items']; list != null ? list : []",
+      "rowTitle": "pick(row, ['kcmc', 'ksmc'])",
+      "columns": [
+        {
+          "label": "时间",
+          "expr": "examTime(pick(row, ['kssj']))",
+          "key": "time"
+        },
+        {
+          "label": "地点",
+          "expr": "let c = trim(str(pick(row, ['cdmc']))); let xq = trim(str(pick(row, ['cdxqmc', 'xqmc']))); len(c) > 0 && len(xq) > 0 && !contains(c, xq) ? c + '（' + xq + '）' : c",
+          "key": "location"
+        },
+        {
+          "label": "座位号",
+          "expr": "str(pick(row, ['zwh']))",
+          "key": "seat"
+        },
+        {
+          "label": "考试",
+          "expr": "pick(row, ['ksmc', 'ksxz'])",
+          "key": "examName"
+        },
+        {
+          "label": "方式",
+          "expr": "pick(row, ['ksfs'])",
+          "key": "note"
+        }
+      ],
+      "pagination": {
+        "size": 100,
+        "total": "let t = trim(str(pick(body, ['totalResult', 'totalCount']))); len(regexFirst(t, '^[0-9]+$', 0)) > 0 ? int(t) : 0",
+        "maxPages": 10
+      }
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "format": 1,
+  "id": "exams-rejected",
+  "capability": "exams",
+  "stage": "check",
+  "input": {
+    "httpStatus": 200,
+    "body": "<html><body>登录</body></html>"
+  },
+  "expect": false
+}

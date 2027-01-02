@@ -1,0 +1,24 @@
+{
+  "format": 1,
+  "id": "empty-rows",
+  "capability": "timetable",
+  "stage": "rows",
+  "input": {
+    "httpStatus": 200,
+    "body": {
+      "kbList": [],
+      "sjkList": [
+        {
+          "kcmc": "仅实践周应视为课表为空"
+        }
+      ]
+    }
+  },
+  "context": {
+    "maxSections": 12
+  },
+  "expect": {
+    "count": 0,
+    "items": []
+  }
+}
